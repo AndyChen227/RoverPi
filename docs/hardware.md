@@ -5,10 +5,32 @@
 RoverPi uses a two-level aluminum 4WD chassis.
 
 - **Lower deck:** four 12 V encoder gear motors and wheels, 3S LiPo motor battery, inline fuse, main switch, and dual-channel motor driver.
-- **Upper deck:** Raspberry Pi 5 and its dedicated USB power bank.
+- **Upper deck:** Raspberry Pi 5, its dedicated USB power bank, and the CH9102F
+  USB serial adapter for the lidar.
+- **Front of upper deck:** fixed, forward-facing LDROBOT STP-23L single-point
+  lidar. The adapter and loose cable route still need permanent retention and
+  strain relief before motion testing.
 - **Between decks:** verified PWM/direction wiring between the Pi and both driver channels.
 
-RoverPi 使用双层铝合金四驱底盘。下层放置四个电机、电机电池、保险丝、总开关和双路驱动板；上层放置 Raspberry Pi 5 与独立 USB 充电宝；上下层之间连接两路已验证的控制信号线。
+RoverPi 使用双层铝合金四驱底盘。下层放置四个电机、电机电池、保险丝、总开关和双路驱动板；
+上层放置 Raspberry Pi 5、独立 USB 充电宝与激光测距仪的 CH9102F USB 转串口模块；STP-23L
+固定在上层平台车头并朝向正前方。正式行驶测试前，转接模块与松散线束仍需可靠固定并做好
+拉力缓解。上下层之间连接两路已验证的电机控制信号线。
+
+## Lidar installation — August 22, 2026 / 激光安装——2026 年 8 月 22 日
+
+- The STP-23L is mechanically installed in the intended fixed, forward-facing position.
+- USB serial communication was decoded on the bench on August 21 at 230400 baud,
+  but post-installation ranging has not yet been re-verified.
+- Sensor-face-to-bumper offset and beam height still need physical measurement.
+- The fixed beam cannot see left or right and can miss obstacles below its mounting height.
+- Photographic record: [`photos/2026-08-22-lidar-installation/`](../photos/2026-08-22-lidar-installation/).
+
+- STP-23L 已在预定位置完成固定朝前的机械安装；
+- 8 月 21 日已在台面上以 230400 波特率解出 USB 串口数据，但安装后的测距尚未重新验证；
+- 探头面到车头的偏移量与光束离地高度仍需实体测量；
+- 固定单束激光无法观察左右，也可能漏掉低于安装高度的障碍物；
+- 照片记录见 [`photos/2026-08-22-lidar-installation/`](../photos/2026-08-22-lidar-installation/)。
 
 ## Power domains / 供电区域
 

@@ -22,26 +22,36 @@ carries.
 | 9 | Main switch | 总开关 | Physical motor-power cutoff | 1 | Emergency power removal |
 | 10 | Controller | 遥控器 | PS5 DualSense | 1 | Manual driving input over Bluetooth |
 | 11 | Control wiring | 控制线 | Pi header to driver Channel 1 and Channel 2 | 7 | PWM, direction, and signal reference |
+| 12 | Single-point lidar | 单点激光测距模块 | LDROBOT STP-23L, 0.07–7.5 m, 120 Hz, UART | 1 | Fixed forward ranging; obstacle-stop input after validation |
 
 The encoders in item 3 are physically present but not yet wired to the Pi.
 They belong to Phase 2 of the roadmap.
 
 第 3 项电机自带的编码器已经在车上，但尚未接到树莓派，属于路线图第 2 阶段。
 
-## Acquired, not yet installed / 已购买，尚未安装
+The STP-23L was installed at the front of the upper deck on 2026-08-22. Installation
+photographs are in [`photos/2026-08-22-lidar-installation/`](../photos/2026-08-22-lidar-installation/).
+This records physical installation only; post-installation ranging and obstacle-stop
+behavior are not yet verified.
+
+STP-23L 已于 2026-08-22 安装在上层平台车头。安装照片见
+[`photos/2026-08-22-lidar-installation/`](../photos/2026-08-22-lidar-installation/)。
+这里只确认机械安装；安装后的测距与障碍停车行为尚未验证。
+
+## Acquired interface, final retention pending / 已购接口，待最终固定
 
 | Component | 元件 | Specification / 规格 | Qty | Intended role / 计划用途 |
 |---|---|---|---:|---|
-| Single-point lidar | 单点激光测距模块 | LDROBOT STP-23L, 0.07–7.5 m, 120 Hz, UART | 1 | Obstacle stop, then reactive escape |
 | USB serial adapter | USB 转串口模块 | CH9102F, with Type-C cable and 20 cm harness | 1 | Reads the lidar over USB, bypassing GPIO logic levels |
 
-Acquired 2026-08-18. Not yet mounted, not yet wired, not yet read. Intended
-position is the front center of the upper deck, level and pointing forward. See
-[`docs/devlog/2026-08-18-sensor-planning.md`](../docs/devlog/2026-08-18-sensor-planning.md)
-for what it can and cannot do, and why the first feature is an obstacle stop
-rather than obstacle avoidance.
+The adapter is connected and in use on the upper deck, but the photographs show
+that its final mechanical retention and cable strain relief are still pending.
+The USB protocol was decoded on the bench on 2026-08-21. See the
+[`protocol devlog`](../docs/devlog/2026-08-21-stp23l-protocol-decoding.md).
 
-2026-08-18 购入。尚未安装、尚未接线、尚未读取数据。计划安装位置为上层平台车头正中，水平朝前。它能做什么、不能做什么，以及为什么第一个功能是障碍停车而不是自动避障，见上述开发日志。
+转接模块已在上层平台接入使用，但照片显示其最终机械固定与线缆拉力缓解仍待完成。
+USB 协议已于 2026-08-21 在台面上解出，详见
+[`协议开发日志`](../docs/devlog/2026-08-21-stp23l-protocol-decoding.md)。
 
 ## Power domains / 供电区域
 

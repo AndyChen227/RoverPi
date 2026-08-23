@@ -53,8 +53,9 @@ operator still drives. The autonomous behaviors stay in Phase 4.
 单点激光在这里出现而不是在第 4 阶段,因为障碍停车和断线看门狗属于同一类行为:监测一个
 条件,满足时切断电机输出,不增加任何自主性,驾驶的仍然是人。自主行为留在第 4 阶段。
 
-- [ ] Read the STP-23L over USB serial and determine the baud rate empirically.
-- [ ] Characterize it on the bench with no motors running: tape-measure accuracy, beam spot size at a working distance, behavior against dark and steeply angled surfaces, and what a low-confidence frame looks like in practice.
+- [x] Read the STP-23L over USB serial and determine the baud rate empirically. *(2026-08-21: 230400 baud; 195-byte frames decoded into 12 time samples.)*
+- [~] Characterize it on the bench with no motors running. Basic distance checks and dark/angled targets were tried on 2026-08-21, but true no-echo, confidence behavior, beam spot size, and the questionable 300 mm result still need controlled re-testing.
+- [x] Install the STP-23L in a fixed, forward-facing position at the front of the upper deck. *(2026-08-22; [photographs](../photos/2026-08-22-lidar-installation/). The USB adapter and loose cable route still need final retention before motion testing.)*
 - [ ] Measure the offset between the sensor face and the front of the chassis, so a reading can be converted to bumper distance.
 - [ ] Measure braking distance at 30% PWM on a wood floor, and set the stop threshold from that measurement rather than from a guess.
 - [ ] Add an obstacle stop that vetoes a forward command while the operator retains control.
@@ -86,7 +87,7 @@ This phase gates the trajectory plot. Nothing downstream of it can report positi
 
 ## Phase 4 — Sensors / 传感器
 
-- [x] Acquire a single-point lidar: LDROBOT STP-23L, with a CH9102F USB adapter. *(Purchased 2026-08-18, before a need had been measured — see [`devlog/2026-08-18-sensor-planning.md`](devlog/2026-08-18-sensor-planning.md). The rule below was skipped, not satisfied.)*
+- [x] Acquire a single-point lidar: LDROBOT STP-23L, with a CH9102F USB adapter. *(Purchased 2026-08-18, bench-decoded 2026-08-21, and mounted facing forward 2026-08-22. See the [planning](devlog/2026-08-18-sensor-planning.md), [protocol](devlog/2026-08-21-stp23l-protocol-decoding.md), and [installation](devlog/2026-08-22-lidar-installation.md) logs.)*
 - [ ] Select any further distance sensors and an IMU based on measured needs.
 - [ ] Integrate and validate one sensor at a time.
 - [ ] Reactive escape: after an obstacle stop, back off, turn a fixed amount, and re-measure.
@@ -112,6 +113,8 @@ This phase gates the trajectory plot. Nothing downstream of it can report positi
 
 当前重点仍是第一阶段。四个方向的驾驶、断线安全停车和地面行驶都已实测通过，剩下的是手柄自动发现、无 SSH 独立运行、开环直线性的实际测量，以及新加入的障碍停车。编码器与自动驾驶不会在底盘可靠之前提前开始。
 
-2026-08-18 购入单点激光测距模块。它的第一个功能（障碍停车）归入第 1 阶段，因为那是安全行为而非自主能力；真正的自主避障留在第 4 阶段。轨迹图依赖编码器，不依赖激光。
+2026-08-18 购入单点激光测距模块；8 月 21 日完成 USB 串口协议台面解码；8 月 22 日完成车头固定朝前安装。
+安装只证明硬件位置，不代表安装后测距或障碍停车已经验证。它的第一个功能（障碍停车）归入第 1 阶段，
+因为那是安全行为而非自主能力；真正的自主避障留在第 4 阶段。轨迹图依赖编码器，不依赖激光。
 
 2026-08-16 的安全改动当天已在实车上全部验证，因此计入已完成项。当天的完整手柄驾驶测试是在地面上完成的（室内木地板，30% PWM，连续约 10 分钟），因此"地面行驶"也计入已完成项。

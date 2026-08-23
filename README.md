@@ -19,7 +19,7 @@
 [![Turning](https://img.shields.io/badge/spin%20turns-verified-22C55E?style=flat-square)](#verification-boundary)
 [![Controller](https://img.shields.io/badge/controller-PS5%20DualSense-2563EB?style=flat-square&logo=playstation&logoColor=white)](#dualsense-control)
 
-### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-08-16-safety-and-shared-modules.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md)
+### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-08-22-lidar-installation.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md)
 
 </div>
 
@@ -29,7 +29,7 @@
   <tr>
     <td width="33%" align="center"><img src="photos/2026-08-06/rover-chassis-and-motors.jpg" alt="RoverPi chassis and motors"><br><sub><b>Four-wheel chassis</b></sub></td>
     <td width="33%" align="center"><img src="photos/2026-08-07-08/upper-deck-top-view.jpg" alt="RoverPi upper deck"><br><sub><b>Raspberry Pi upper deck</b></sub></td>
-    <td width="33%" align="center"><img src="photos/2026-08-07-08/raspberry-pi-and-control-wiring.jpg" alt="RoverPi control wiring"><br><sub><b>Control electronics</b></sub></td>
+    <td width="33%" align="center"><img src="photos/2026-08-22-lidar-installation/lidar-front-mount.jpg" alt="STP-23L lidar mounted at the front of RoverPi"><br><sub><b>Forward lidar installed</b></sub></td>
   </tr>
 </table>
 
@@ -73,13 +73,13 @@ Left motors + Right motors
 Forward · Backward · Turn · Stop
 ```
 
-Forward, backward, stop, both spin turns, and stop-on-disconnect are physically verified — and since August 16 they are verified **on the ground**, not only with the wheels lifted. About ten continuous minutes of wood-floor driving at 30% PWM produced no surprises, and the disconnect fail-safe was triggered mid-drive with the rover carrying its own weight. The manually controlled mobile base therefore behaves correctly and fails safely under real load. The immediate next milestone is discovering the controller by identity instead of a fixed `eventX` path, followed by standalone operation without an active SSH session.
+Forward, backward, stop, both spin turns, and stop-on-disconnect are physically verified — and since August 16 they are verified **on the ground**, not only with the wheels lifted. The STP-23L single-point lidar was decoded over USB on August 21 and installed facing forward on August 22. Installation is complete, but post-installation ranging, cable retention, and the obstacle-stop behavior remain separate pending tests. The immediate mobile-base milestones are controller discovery and standalone operation; the immediate sensor milestone is controlled characterization from the mounted position.
 
 <a id="project-status"></a>
 
 ## 📊 Project Status
 
-**Last updated: August 18, 2026**
+**Last updated: August 22, 2026**
 
 | Area | Status | What is true today |
 |---|:---:|---|
@@ -95,6 +95,7 @@ Forward, backward, stop, both spin turns, and stop-on-disconnect are physically 
 | Controller discovery | ⏳ Pending | Current tests still require the active `/dev/input/eventX` path |
 | Disconnect fail-safe | ✅ Verified | Controller powered off mid-drive **on the ground** at 30% PWM; all four wheels stopped immediately |
 | Ground driving | ✅ Verified | About 10 continuous minutes on an indoor wood floor at 30% PWM |
+| STP-23L lidar | ✅ Installed | Fixed at the front of the upper deck and connected over USB; post-installation ranging and obstacle stop are not yet verified |
 | Encoder feedback | 🗓️ Planned | Wheel direction, RPM, distance, and odometry |
 | Autonomous navigation | 🔭 Future | Added after the mobile base is dependable |
 
@@ -110,13 +111,14 @@ flowchart LR
     F --> G["Spin turns<br/>✅"]
     G --> H["Disconnect fail-safe<br/>✅"]
     H --> K["10-min ground drive<br/>✅"]
-    K --> I["Controller discovery<br/>🔨 Next"]
+    K --> L["Forward lidar installed<br/>✅"]
+    L --> I["Controller discovery<br/>🔨 Next"]
     I --> J["Standalone, no SSH<br/>⏳"]
 
     classDef done fill:#166534,color:#fff,stroke:#22c55e,stroke-width:2px;
     classDef next fill:#92400e,color:#fff,stroke:#f59e0b,stroke-width:2px;
     classDef pending fill:#1f2937,color:#fff,stroke:#64748b,stroke-width:2px;
-    class A,B,C,D,E,F,G,H,K done;
+    class A,B,C,D,E,F,G,H,K,L done;
     class I next;
     class J pending;
 ```
@@ -146,6 +148,11 @@ flowchart LR
         RIGHT["Right motor pair ▶"]
     end
 
+    subgraph SENSING["Forward Sensing"]
+        LIDAR["STP-23L<br/>single-point lidar"]
+        SERIAL["CH9102F<br/>USB serial adapter"]
+    end
+
     DS -->|"Bluetooth / evdev"| PI
     USB --> PI
     PI -->|"PWM + direction"| DRIVER
@@ -154,6 +161,7 @@ flowchart LR
     DRIVER -->|"Channel 2"| RIGHT
     LEFT -. "Encoder A/B · future" .-> PI
     RIGHT -. "Encoder A/B · future" .-> PI
+    LIDAR --> SERIAL -->|"USB serial"| PI
 ```
 
 > [!CAUTION]
@@ -174,6 +182,8 @@ flowchart LR
 | Pi power | Dedicated USB power bank | Independent Raspberry Pi supply |
 | Safety hardware | Inline fuse + main switch | Motor-power protection and physical cutoff |
 | Controller | PS5 DualSense | Manual driving input over Bluetooth |
+| Forward range sensor | LDROBOT STP-23L, 0.07–7.5 m, 120 Hz | Fixed single-beam ranging; obstacle-stop input after validation |
+| Lidar interface | CH9102F USB serial adapter | Reads the lidar without using Pi GPIO UART |
 
 See the detailed [hardware notes](docs/hardware.md) and [bill of materials](hardware/bom.md).
 
@@ -356,29 +366,34 @@ The detailed exit criteria for every phase are maintained in [`docs/roadmap.md`]
 
 ## 📓 Latest Development Log
 
-### August 16, 2026 — Safety consistency, shared modules, and verification
+### August 22, 2026 — STP-23L installed on the rover
 
-A code review found that the read-only rehearsal test and the test that drove all four wheels disagreed on both the dead zone and the rule for choosing an axis, that direction reversals flipped a pin while the motors were still turning, and that a dropped Bluetooth link left the last PWM command applied indefinitely. All four were fixed, and the duplicated pin definitions were extracted into `tests/rover_pins.py` and `tests/rover_input.py`. No verified pin state, sequence, or speed was changed.
+The STP-23L is now fixed at the front of the upper deck and points in the rover's
+forward direction. Its harness runs to the CH9102F USB serial adapter on the upper
+deck, using the same USB path that produced trustworthy bench data on August 21.
+Three photographs record the upper-deck interface, the front mount, and the cable route.
 
-Everything was then run on the rover the same day. Tests 1–6 ran with all four wheels lifted; the full gamepad driving test was then run **on the ground**, for about ten continuous minutes on an indoor wood floor at 30% PWM. Forward, backward, stop, and both spin turns behaved on the floor as they had in the air, and the rover rotated in place cleanly under real friction. The result that matters most: powering the controller off mid-drive — on the ground, with the rover carrying its own weight — stopped all four wheels immediately, where the previous code would have kept driving until someone reached the power switch.
+This is a mechanical milestone, not a sensing claim. The adapter and loose cables
+must be secured before motion testing, and mounted-position accuracy, invalid-return
+behavior, sensor geometry, braking distance, and the obstacle-stop layer remain unverified.
 
-The session also produced a debugging lesson worth keeping. The four-wheel test printed a correct sequence while nothing moved, immediately after both single-channel tests had passed — and the failing test was the only one using newly written code, which made the refactor look guilty. Re-running the original pre-refactor pin pattern failed the same way, which cleared the software: the inline fuse was loose, conducting well enough for two motors and dropping out under the inrush of four. See [`notes/debugging/loose-fuse-holder.md`](notes/debugging/loose-fuse-holder.md).
-
-➡️ **[Read the full bilingual development log](docs/devlog/2026-08-16-safety-and-shared-modules.md)** · [repository audit, August 18](docs/devlog/2026-08-18-repository-audit.md) · [lidar planning, August 18](docs/devlog/2026-08-18-sensor-planning.md) · [previous log](docs/devlog/2026-08-10.md)
+➡️ **[Read the full bilingual installation log](docs/devlog/2026-08-22-lidar-installation.md)** · [view installation photos](photos/2026-08-22-lidar-installation/) · [protocol decoding, August 21](docs/devlog/2026-08-21-stp23l-protocol-decoding.md) · [sensor planning, August 18](docs/devlog/2026-08-18-sensor-planning.md)
 
 ## 🚀 Next Actions
 
-1. 📡 Bench-characterize the STP-23L over USB with no motors running: baud rate, frame
-   layout, accuracy against a tape measure, and behavior on dark and angled surfaces.
+1. 🔧 Secure the CH9102F adapter and loose lidar cables clear of the wheels, then measure
+   sensor height and the sensor-face-to-bumper offset.
 2. 🔎 Discover the DualSense by identity instead of fixed `eventX`.
-3. 🛑 Add an obstacle stop that vetoes a forward command, with the braking distance at
+3. 📡 Re-test the mounted STP-23L against a tape measure and deliberately produce no-echo,
+   low-return, dark, and angled-target conditions.
+4. 🛑 Add an obstacle stop that vetoes a forward command, with the braking distance at
    30% PWM measured first so the threshold comes from data rather than a guess.
-4. 🔌 Run safely without an active SSH session, and at planned startup.
-5. 📏 Measure open-loop straight-line tracking: hold forward over a fixed distance with no
+5. 🔌 Run safely without an active SSH session, and at planned startup.
+6. 📏 Measure open-loop straight-line tracking: hold forward over a fixed distance with no
    steering correction and record the lateral deviation.
-6. 🎚️ Add analog differential mixing for smoother steering.
-7. 🧱 Extract the stable logic from `tests/` into a real `src/` control layer.
-8. 🔬 Begin Phase 2: read the wheel encoders — starting with encoder output voltage, because
+7. 🎚️ Add analog differential mixing for smoother steering.
+8. 🧱 Extract the stable logic from `tests/` into a real `src/` control layer.
+9. 🔬 Begin Phase 2: read the wheel encoders — starting with encoder output voltage, because
    Raspberry Pi 5 GPIO is not 5 V tolerant. This phase gates any trajectory plot.
 
 ## 💡 Engineering Principles
@@ -430,11 +445,11 @@ Raspberry Pi 5
 前进 · 后退 · 转向 · 停止
 ```
 
-前进、后退、停止、左右原地转向和断线自动停车都已完成实体测试——并且从 8 月 16 日起，这些验证是在**地面**上完成的，不再只是架空。当天在室内木地板上以 30% PWM 连续行驶约 10 分钟，没有出现意外，断线安全停车也是在小车承载自身重量、正在行进的状态下触发的。也就是说，手动遥控底盘在真实负载下既能正确动作，也能安全失效。下一项里程碑是按设备身份自动发现手柄、不再写死 `eventX`，之后再完成无 SSH 独立运行。
+前进、后退、停止、左右原地转向和断线自动停车都已完成实体测试——并且从 8 月 16 日起，这些验证是在**地面**上完成的，不再只是架空。STP-23L 单点激光测距仪已于 8 月 21 日通过 USB 完成协议解码，并于 8 月 22 日固定朝前安装到小车上。机械安装已经完成，但安装后的测距、线束最终固定与障碍停车仍需分别验证。移动底盘的下一项里程碑是手柄自动发现和无 SSH 独立运行；传感器的下一项里程碑是在安装位置完成受控标定。
 
 ## 📊 项目状态
 
-**最后更新：2026 年 8 月 18 日**
+**最后更新：2026 年 8 月 22 日**
 
 | 部分 | 状态 | 当前真实情况 |
 |---|:---:|---|
@@ -450,6 +465,7 @@ Raspberry Pi 5
 | 手柄自动发现 | ⏳ 待完成 | 当前仍需填写本次连接的 `/dev/input/eventX` |
 | 断线安全停车 | ✅ 已验证 | **地面** 30% PWM 行驶中关闭手柄电源，四轮立即停止 |
 | 地面行驶 | ✅ 已验证 | 室内木地板，30% PWM，连续约 10 分钟 |
+| STP-23L 激光 | ✅ 已安装 | 固定在上层平台车头并通过 USB 接入；安装后测距与障碍停车尚未验证 |
 | 编码器反馈 | 🗓️ 已规划 | 测量方向、转速、距离与里程 |
 | 自主导航 | 🔭 未来阶段 | 移动底盘可靠后再加入 |
 
@@ -465,13 +481,14 @@ flowchart LR
     F --> G["原地左右转<br/>✅"]
     G --> H["断线安全停车<br/>✅"]
     H --> K["10 分钟地面行驶<br/>✅"]
-    K --> I["手柄自动发现<br/>🔨 下一步"]
+    K --> L["前向激光已安装<br/>✅"]
+    L --> I["手柄自动发现<br/>🔨 下一步"]
     I --> J["无 SSH 独立运行<br/>⏳"]
 
     classDef done fill:#166534,color:#fff,stroke:#22c55e,stroke-width:2px;
     classDef next fill:#92400e,color:#fff,stroke:#f59e0b,stroke-width:2px;
     classDef pending fill:#1f2937,color:#fff,stroke:#64748b,stroke-width:2px;
-    class A,B,C,D,E,F,G,H,K done;
+    class A,B,C,D,E,F,G,H,K,L done;
     class I next;
     class J pending;
 ```
@@ -501,6 +518,11 @@ flowchart LR
         RIGHT["右侧两个电机 ▶"]
     end
 
+    subgraph SENSING["前向感知"]
+        LIDAR["STP-23L<br/>单点激光"]
+        SERIAL["CH9102F<br/>USB 转串口"]
+    end
+
     DS -->|"蓝牙 / evdev"| PI
     USB --> PI
     PI -->|"PWM + 方向信号"| DRIVER
@@ -509,6 +531,7 @@ flowchart LR
     DRIVER -->|"Channel 2"| RIGHT
     LEFT -. "编码器 A/B · 未来" .-> PI
     RIGHT -. "编码器 A/B · 未来" .-> PI
+    LIDAR --> SERIAL -->|"USB 串口"| PI
 ```
 
 > [!CAUTION]
@@ -529,6 +552,8 @@ flowchart LR
 | 树莓派电源 | 独立 USB 充电宝 | 为 Raspberry Pi 单独供电 |
 | 安全硬件 | 串联保险丝 + 总开关 | 电机电源保护与实体断电 |
 | 遥控器 | PS5 DualSense | 通过蓝牙提供手动驾驶输入 |
+| 前向测距 | LDROBOT STP-23L，0.07–7.5 m，120 Hz | 固定单束测距；验证后作为障碍停车输入 |
+| 激光接口 | CH9102F USB 转串口模块 | 不占用树莓派 GPIO UART 读取激光数据 |
 
 详细资料请查看[硬件说明](docs/hardware.md)和[物料清单](hardware/bom.md)。
 
@@ -697,27 +722,28 @@ flowchart LR
 
 ## 📓 最新开发日志
 
-### 2026 年 8 月 16 日——安全一致性、共享模块与实车验证
+### 2026 年 8 月 22 日——STP-23L 安装到小车
 
-一次代码审查发现：只读预演脚本和真正驱动四轮的脚本在死区和选轴规则上并不一致；换向时会在电机仍在转动的瞬间翻转方向引脚；蓝牙断开后上一条 PWM 命令会一直保持。四个问题全部修复，并把重复的引脚定义抽取到 `tests/rover_pins.py` 与 `tests/rover_input.py`。所有已验证的引脚电平、运动顺序和速度均未改动。
+STP-23L 现已固定在上层平台车头并朝向小车正前方。传感器线束连接上层平台的 CH9102F
+USB 转串口模块，沿用 8 月 21 日台面测试取得可信数据的 USB 接入方式。三张照片分别记录了
+上层接口、车头安装位置与线束走向。
 
-当天即在实车上完成全部验证。第 1 到第 6 项为四轮架空运行；随后完整手柄驾驶测试在**地面**上进行，室内木地板、30% PWM、连续约 10 分钟。前进、后退、停止与左右原地转在地面上的表现与架空一致，真实摩擦下也能干脆地原地旋转。其中最关键的一项：在地面上、小车承载自身重量行进中关闭手柄电源，四个轮子立即停止——而旧代码在同样操作下会一直跑到有人去按总开关。
+这是一项机械安装里程碑，不是传感功能验证。行驶测试前必须固定转接模块和松散线束；安装
+位置下的精度、无效返回行为、传感器几何尺寸、制动距离与障碍停车逻辑仍未验证。
 
-这次还留下一条调试经验。两个单通道测试刚刚通过，四轮测试却打印全部正确而一个轮子不转，偏偏失败的这个是唯一走新代码的测试，看起来铁定是重构的锅。用重构前的原始写法重跑，同样不转，软件才被洗清：串联保险丝松了，两个电机的电流能导通，四个电机的启动浪涌下就断开。详见 [`notes/debugging/loose-fuse-holder.md`](notes/debugging/loose-fuse-holder.md)。
-
-➡️ **[阅读完整中英双语开发日志](docs/devlog/2026-08-16-safety-and-shared-modules.md)** · [8 月 18 日仓库校对](docs/devlog/2026-08-18-repository-audit.md) · [8 月 18 日激光规划](docs/devlog/2026-08-18-sensor-planning.md) · [上一篇日志](docs/devlog/2026-08-10.md)
+➡️ **[阅读完整中英双语安装日志](docs/devlog/2026-08-22-lidar-installation.md)** · [查看安装照片](photos/2026-08-22-lidar-installation/) · [8 月 21 日协议解码](docs/devlog/2026-08-21-stp23l-protocol-decoding.md) · [8 月 18 日激光规划](docs/devlog/2026-08-18-sensor-planning.md)
 
 ## 🚀 接下来要做什么
 
-1. 📡 在台面上标定 STP-23L：走 USB、不接电机，确定波特率、数据帧结构、卷尺实测精度，
-   以及对深色和斜面的表现。
+1. 🔧 把 CH9102F 转接模块与松散激光线束固定好并远离车轮，再测量传感器高度和探头面到车头的偏移量。
 2. 🔎 根据设备身份自动寻找 DualSense，不再写死 `eventX`。
-3. 🛑 加入否决前进命令的障碍停车，先测出 30% PWM 下的制动距离，让阈值来自数据而不是猜测。
-4. 🔌 验证无 SSH 连接和开机自启动时也能安全独立运行。
-5. 📏 实测开环直线性：固定距离内保持前进命令、不做任何修正，记录横向偏移。
-6. 🎚️ 加入模拟差速混合，实现更平滑的转向。
-7. 🧱 把 `tests/` 里稳定的逻辑提取成正式的 `src/` 控制层。
-8. 🔬 进入第 2 阶段：读取轮式编码器——先确认编码器输出电压，因为 Raspberry Pi 5 的
+3. 📡 在安装位置重新用卷尺测试 STP-23L，并主动制造无回波、弱回波、深色与斜面目标条件。
+4. 🛑 加入否决前进命令的障碍停车，先测出 30% PWM 下的制动距离，让阈值来自数据而不是猜测。
+5. 🔌 验证无 SSH 连接和开机自启动时也能安全独立运行。
+6. 📏 实测开环直线性：固定距离内保持前进命令、不做任何修正，记录横向偏移。
+7. 🎚️ 加入模拟差速混合，实现更平滑的转向。
+8. 🧱 把 `tests/` 里稳定的逻辑提取成正式的 `src/` 控制层。
+9. 🔬 进入第 2 阶段：读取轮式编码器——先确认编码器输出电压，因为 Raspberry Pi 5 的
    GPIO 不耐 5 V。本阶段是轨迹图的前置条件。
 
 ## 💡 工程原则
