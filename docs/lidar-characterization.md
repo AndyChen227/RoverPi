@@ -1,11 +1,36 @@
 # STP-23L Characterization Plan / 安装后表征测试计划
 
-**Status / 状态**: written 2026-09-03, **not yet run**. This document is a plan,
-not a record. When the trials are done, the results go into a devlog and into
-[`lidar-protocol.md`](lidar-protocol.md) §5; this file then keeps only the method.
+**Status / 状态**: written 2026-09-03. **Partially run on 2026-09-04** — results
+in [`devlog/2026-09-04-lidar-characterization.md`](devlog/2026-09-04-lidar-characterization.md).
+This document remains the method; the devlog is the record.
 
-本文写于 2026-09-03，**尚未执行**。这是计划不是记录。测完之后结果写进 devlog 和
-[`lidar-protocol.md`](lidar-protocol.md) 第 5 节，本文只保留方法。
+本文写于 2026-09-03，**2026-09-04 部分执行**，结果见
+[`devlog/2026-09-04-lidar-characterization.md`](devlog/2026-09-04-lidar-characterization.md)。
+本文保留方法，devlog 才是记录。
+
+| Trial / 试验 | Status / 状态 |
+| --- | --- |
+| A1 300 mm perpendicular / 300 mm 垂直对照 | ✅ 298 mm, −2 mm. Closes the August 21 +72 mm anomaly / 8 月 21 日的 +72 mm 疑点结案 |
+| A2–A5 600 mm and beyond / 600 mm 以上 | ⏳ not run / 未执行 |
+| B1 mirror no-echo / 镜面无回波 | ⏳ not run / 未执行 |
+| B2 open-sightline no-echo / 空旷视线无回波 | ⏳ not run / 未执行 |
+| B3 dark-target range limit / 深色目标量程上限 | ⏳ 160 mm works; limit not found. Predicted ≈1.2 m / 160 mm 可用，上限未找到，预测约 1.2 m |
+| B4 grazing incidence / 掠射角 | ⚠️ run, then **retracted** — see [`notes/debugging/tilt-error-was-aim-point-error.md`](../notes/debugging/tilt-error-was-aim-point-error.md). Must be repeated with a known aim point / 已执行但**结论撤回**，必须在已知光束落点后重做 |
+| B5 below minimum range / 低于量程下限 | ⏳ not run / 未执行 |
+| P2 offset A / 偏移 A | ⏳ not measured / 未测量 |
+| P3 height B / 高度 B | ⏳ not measured / 未测量 |
+| Beam width / 光束宽度 | ✅ ≤ 2 mm at 300 mm, divergence ≤ 0.4° / 300 mm 处 ≤ 2 mm，发散角 ≤ 0.4° |
+| Beam alignment / 光束指向 | ⏳ second scan at 600 mm still needed / 需在 600 mm 处再扫一次 |
+
+> [!IMPORTANT]
+> **Any trial with a tilted target must be preceded by an occlusion scan that
+> locates the beam.** On a tilted surface the tape measures an assumed aim point
+> while the sensor reports the actual one, and at 45° the two differ 1:1 in
+> millimetres. This invalidated the first B4 attempt entirely.
+>
+> **任何倾斜目标的试验，都必须先用遮挡扫描定出光束落点。** 斜面上卷尺量的是
+> "以为的瞄准点"，传感器报的是"实际打中的点"，45° 时两者的毫米差是 1:1 的。
+> 第一次 B4 就是因此整组作废。
 
 ---
 
