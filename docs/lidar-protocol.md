@@ -133,13 +133,27 @@ dist, noise, peak, conf, intg, reftof = struct.unpack(POINT_FMT, point_bytes)
 
 **`distance`** — the only field validated against a physical measurement.
 
-**`confidence`** — has read exactly 100 (`0x64`) in every condition tested so
-far. However, every condition tested so far was a *successful* measurement, so
-this does not establish that the field is constant. Treat as **unknown**, not
-as unusable, until a genuine failure is observed.
+**`confidence`** — has read exactly 100 (`0x64`) in every condition tested,
+which now includes conditions that were **not** successful measurements. On
+2026-09-04 it held 100 through readings wrong by more than 200 mm and through a
+capture whose frame medians swung 365–557 mm on a stationary target. `zero_pct`
+likewise never left 0.0% across all twelve trials.
 
-到目前为止所有条件下都恒为 100，但**所有测过的条件都是成功的测量**，
-因此不能据此断定它是常量。在观察到真正的失败之前，按**未知**处理。
+> [!CAUTION]
+> **Do not build the obstacle stop on `confidence` or on a zero count.** Neither
+> has been observed to move, including while the module was reporting a
+> confidently wrong distance. The driver layer must key its fail-safe off a
+> quantity the sensor demonstrably varies; the only such quantity found so far
+> is **inter-frame spread**.
+
+在所有测过的条件下都恒为 100，而这些条件现在**已经包含失败的测量**：2026-09-04
+的试验中，它在错了 200 mm 以上的读数中保持 100，在目标静止而帧中位数于 365–557 mm
+之间摆动的采集中也保持 100。12 次试验里 `zero_pct` 同样从未离开 0.0%。
+
+> [!CAUTION]
+> **不要把障碍停车建立在 `confidence` 或零值计数之上。** 两者从未被观察到变化，
+> 包括模组正在自信地报出错误距离的时候。驱动层的失效保护必须建立在传感器确实
+> 会变化的量上，目前找到的唯一候选是**帧间抖动**。
 
 **`intg`** — the number of laser pulses accumulated for one measurement.
 Returned echo power falls roughly with the square of distance, so weak returns
@@ -149,14 +163,43 @@ therefore means "this measurement was harder to make".
 
 At 1000 mm all twelve points read exactly 40960 = `0xA000`. Twelve independent
 adaptive measurements landing on the same round number indicates a **ceiling**,
-not a coincidence. **Hypothesis, not yet verified**: `intg` at maximum is an
-early indication that the reading is becoming unreliable — available before
-`distance` collapses.
+not a coincidence.
+
+> [!IMPORTANT]
+> **The hypothesis that saturation predicts unreliability was falsified on
+> 2026-09-04.** A black target at 160 mm saturated `intg` at 40960 for 100% of
+> points while returning a 2 mm spread and +3 mm accuracy. Saturation means the
+> echo was weak, and echo strength depends on reflectivity as much as on
+> distance — the bench trend across 300/600/1000 mm only looked like a distance
+> law because reflectivity was held constant.
+>
+> A rule of the form "refuse forward motion when `intg` is maxed" would
+> therefore stop the rover for any dark object anywhere ahead. Saturation is
+> **necessary but not sufficient** for a bad reading, and cannot gate the
+> obstacle stop on its own.
+>
+> Comparing the two saturating cases puts the black target's 905 nm reflectivity
+> near 1/40 of white paper. Since detection range scales as the square root of
+> reflectivity, dark obstacles should be detectable to roughly 1.2 m against the
+> 7.5 m specification — a prediction, not yet measured.
 
 `intg` 是这次测量累加了多少个激光脉冲。回波功率大致按距离平方衰减，弱回波必须
 靠多次累加把信号从环境红外噪声里提出来，累加 N 次信噪比约提升 √N 倍。所以
 `intg` 越高代表"这次测量越吃力"。1000 mm 时 12 个点全部精确等于 0xA000，说明
-撞到了上限。**假说，尚未验证**：`intg` 顶格是读数开始不可信的提前信号。
+撞到了上限。
+
+> [!IMPORTANT]
+> **"顶格即不可信"这个假说已于 2026-09-04 被证伪。** 黑色目标在 160 mm 处
+> 100% 的点顶格 40960，读数极差却只有 2 mm、误差 +3 mm。顶格只说明回波弱，
+> 而回波强弱由反射率和距离共同决定——台面上 300/600/1000 mm 那条趋势之所以
+> 看起来像距离规律，只是因为当时反射率固定不变。
+>
+> 因此"积分顶格就禁止前进"这样的规则，会让小车在前方出现任何深色物体时寸步
+> 难行。顶格对于坏读数是**必要不充分**条件，不能单独作为障碍停车的判据。
+>
+> 对比两个顶格工况，可推出黑色目标在 905 nm 的反射率约为白纸的 1/40。探测
+> 距离按反射率开方缩放，因此深色障碍的可探测距离约为 1.2 m，而非手册的
+> 7.5 m——这是预测，尚未实测。
 
 **`reftof`** — an internal reference channel. Part of the laser never leaves
 the module and strikes the receiver over a fixed-length path, so this value is

@@ -76,7 +76,7 @@ should be run.
 | `lidar_raw_dump.py` | Prove bytes arrive; save 2 s of raw data | Run 2026-08-21 on the bench |
 | `lidar_frame_probe.py` | Frame-length and candidate-field exploration | Run 2026-08-21 on the bench. **Kept as a historical record**: it still slices points at offset 8, the alignment that was later corrected to 10. Do not reuse its offsets |
 | `lidar_live.py` | Continuous on-screen distance readout | Run 2026-08-21 on the bench |
-| `lidar_characterize.py` | Record one labeled trial and append the evidence to `data/lidar/characterization.csv` | **Not yet run.** Frame handling was checked offline against a synthetic stream; nothing has been confirmed against the real module |
+| `lidar_characterize.py` | Record one labeled trial and append the evidence to `data/lidar/characterization.csv` | Run 2026-09-04 from the mounted position: twelve trials at 9.96–10.17 Hz with zero dropped bytes and zero false syncs. Port discovery by USB VID/PID confirmed working |
 
 `lidar_characterize.py` exists because `lidar_live.py` produces impressions
 rather than records. The August 21 boundary attempt concluded four things from
