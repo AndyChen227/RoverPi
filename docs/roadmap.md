@@ -54,13 +54,16 @@ operator still drives. The autonomous behaviors stay in Phase 4.
 条件,满足时切断电机输出,不增加任何自主性,驾驶的仍然是人。自主行为留在第 4 阶段。
 
 - [x] Read the STP-23L over USB serial and determine the baud rate empirically. *(2026-08-21: 230400 baud; 195-byte frames decoded into 12 time samples.)*
-- [~] Characterize it on the bench with no motors running. Basic distance checks and dark/angled targets were tried on 2026-08-21, but true no-echo, confidence behavior, beam spot size, and the questionable 300 mm result still need controlled re-testing.
+- [~] Characterize it from the mounted position with no motors running. *(2026-09-04: twelve captures. Short-range accuracy confirmed and the questionable 300 mm result resolved as a bad reference measurement; `confidence` and `zero_pct` proven useless as validity flags; beam width measured at ≤2 mm. True no-echo, the dark-target range limit, and the checksum remain open. See the [devlog](devlog/2026-09-04-lidar-characterization.md).)*
+- [ ] Measure the beam alignment: repeat the occlusion scan at a second distance and compare centres against the chassis centreline. A beam aimed 2° off inspects a point 35 mm to the side at 1 m.
 - [x] Install the STP-23L in a fixed, forward-facing position at the front of the upper deck. *(2026-08-22; [photographs](../photos/2026-08-22-lidar-installation/). The USB adapter and loose cable route still need final retention before motion testing.)*
 - [ ] Measure the offset between the sensor face and the front of the chassis, so a reading can be converted to bumper distance.
 - [ ] Measure braking distance at 30% PWM on a wood floor, and set the stop threshold from that measurement rather than from a guess.
 - [ ] Add an obstacle stop that vetoes a forward command while the operator retains control.
-- [ ] Verify that a low-confidence reading and an absent reading both behave as *close*, never as *clear*.
+- [ ] ~~Verify that a low-confidence reading and an absent reading both behave as *close*, never as *clear*.~~ **Superseded 2026-09-04:** `confidence` never leaves 100 and `zero_pct` never leaves 0, so neither can trigger anything. The fail-safe has to key off something the sensor actually varies — inter-frame spread is the only candidate observed so far. / **2026-09-04 作废**：置信度恒为 100、零值恒为 0，无法触发任何逻辑。失效保护必须建立在传感器真正会变化的量上，目前唯一的候选是帧间抖动。
+- [ ] Define the fail-safe trigger from measured quantities, and verify that a stale reading, a wildly jittering reading, and a plausible-but-wrong reading all behave as *close*, never as *clear*.
 - [ ] Verify the obstacle stop on the ground.
+- [ ] **Document the coverage honestly in the README before the behavior ships.** The beam inspects ≈1.4% of the chassis width at 500 mm. The behavior is *stops for walls directly ahead*, not *obstacle detection*, and the dangerous failure is believing otherwise. / **在功能发布前，把覆盖范围如实写进 README。** 光束在 500 mm 处只覆盖车宽的约 1.4%。这个功能是"对正前方墙面停车"，不是"障碍探测"，危险的失效是以为它是后者。
 
 **Milestone exit:** the rover reliably drives forward, backward, left, and right; stops on command, on input failure, and before an obstacle directly ahead; and runs without an active SSH session. Driving in all four directions is done, on the ground and not only with the wheels lifted; the remaining work is controller independence, startup behavior, and the obstacle stop.
 
@@ -91,7 +94,7 @@ This phase gates the trajectory plot. Nothing downstream of it can report positi
 - [ ] Select any further distance sensors and an IMU based on measured needs.
 - [ ] Integrate and validate one sensor at a time.
 - [ ] Reactive escape: after an obstacle stop, back off, turn a fixed amount, and re-measure.
-- [ ] Decide whether to mount the lidar on a servo. A fixed single beam cannot distinguish left from right; a sweep is what turns "something is ahead" into "go this way." Deferred until the fixed sensor has demonstrated where it falls short.
+- [ ] Decide whether to mount the lidar on a servo. A fixed single beam cannot distinguish left from right; a sweep is what turns "something is ahead" into "go this way." *(The deferral condition — "until the fixed sensor has demonstrated where it falls short" — was met on 2026-09-04: the beam is ≤2 mm wide at 300 mm and inspects ≈1.4% of the chassis width at a plausible stopping distance. It finds walls and closed doors; chair legs, floor cables and door edges are invisible to it. The decision is now informed, but stays deferred until the fixed-beam obstacle stop works on the ground, because a sweep reuses the same braking logic and adds scan-rate-versus-speed problems on top of it.)*
 - [ ] Decide whether an IMU is needed, based on the heading error measured in the Phase 3 square test.
 
 ## Phase 5 — Computer vision / 计算机视觉

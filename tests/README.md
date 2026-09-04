@@ -25,10 +25,17 @@ wiring change or a threshold change is made once.
 |---|---|
 | `rover_pins.py` | Verified BCM pin map, verified direction polarities, 30% test speed, and the movement commands |
 | `rover_input.py` | DualSense device path, the observed `0..255` calibration, the shared dead zone, and the reading loop |
+| `rover_lidar.py` | STP-23L port discovery, frame layout, frame reader, point parsing, and per-frame statistics |
 
-Both are plain modules in `tests/`, not a `src/` package. Runtime code moves
+All three are plain modules in `tests/`, not a `src/` package. Runtime code moves
 into `src/` only after turning, controller discovery, and fail-safe behavior
 are stable enough to deserve a reusable control layer.
+
+`rover_lidar.py` deliberately contains **no** obstacle-judgment logic. That layer
+needs three numbers that do not exist yet — what a true no-echo returns, whether
+`confidence` ever leaves 100, and the braking distance at 30% PWM — and a
+threshold invented before those measurements would be a guess wearing a function
+name.
 
 ## Recommended order and status
 
@@ -54,6 +61,34 @@ Run a test from the repository root, for example:
 
 ```bash
 python3 tests/test_all_motors.py
+```
+
+## Lidar scripts / 激光模组脚本
+
+None of these touch GPIO or move a motor. They read the serial port only, so
+they are safe to run with the motor supply disconnected — which is how they
+should be run.
+
+这几个脚本都不碰 GPIO、不驱动电机，只读串口，因此应当在断开电机电源的状态下运行。
+
+| File | Purpose | Physical status |
+|---|---|---|
+| `lidar_raw_dump.py` | Prove bytes arrive; save 2 s of raw data | Run 2026-08-21 on the bench |
+| `lidar_frame_probe.py` | Frame-length and candidate-field exploration | Run 2026-08-21 on the bench. **Kept as a historical record**: it still slices points at offset 8, the alignment that was later corrected to 10. Do not reuse its offsets |
+| `lidar_live.py` | Continuous on-screen distance readout | Run 2026-08-21 on the bench |
+| `lidar_characterize.py` | Record one labeled trial and append the evidence to `data/lidar/characterization.csv` | Run 2026-09-04 from the mounted position: twelve trials at 9.96–10.17 Hz with zero dropped bytes and zero false syncs. Port discovery by USB VID/PID confirmed working |
+
+`lidar_characterize.py` exists because `lidar_live.py` produces impressions
+rather than records. The August 21 boundary attempt concluded four things from
+a screen readout, and on review three of them had never reached a boundary at
+all. A trial that writes a row to a CSV can be re-read; a number that scrolled
+past cannot.
+
+Run the trials in [`docs/lidar-characterization.md`](../docs/lidar-characterization.md),
+from the repository root:
+
+```bash
+python3 tests/lidar_characterize.py --label A2-tape-600 --truth 600
 ```
 
 ## Changes made on 2026-08-16 (physically re-run and verified)

@@ -133,13 +133,27 @@ dist, noise, peak, conf, intg, reftof = struct.unpack(POINT_FMT, point_bytes)
 
 **`distance`** — the only field validated against a physical measurement.
 
-**`confidence`** — has read exactly 100 (`0x64`) in every condition tested so
-far. However, every condition tested so far was a *successful* measurement, so
-this does not establish that the field is constant. Treat as **unknown**, not
-as unusable, until a genuine failure is observed.
+**`confidence`** — has read exactly 100 (`0x64`) in every condition tested,
+which now includes conditions that were **not** successful measurements. On
+2026-09-04 it held 100 through readings wrong by more than 200 mm and through a
+capture whose frame medians swung 365–557 mm on a stationary target. `zero_pct`
+likewise never left 0.0% across all twelve trials.
 
-到目前为止所有条件下都恒为 100，但**所有测过的条件都是成功的测量**，
-因此不能据此断定它是常量。在观察到真正的失败之前，按**未知**处理。
+> [!CAUTION]
+> **Do not build the obstacle stop on `confidence` or on a zero count.** Neither
+> has been observed to move, including while the module was reporting a
+> confidently wrong distance. The driver layer must key its fail-safe off a
+> quantity the sensor demonstrably varies; the only such quantity found so far
+> is **inter-frame spread**.
+
+在所有测过的条件下都恒为 100，而这些条件现在**已经包含失败的测量**：2026-09-04
+的试验中，它在错了 200 mm 以上的读数中保持 100，在目标静止而帧中位数于 365–557 mm
+之间摆动的采集中也保持 100。12 次试验里 `zero_pct` 同样从未离开 0.0%。
+
+> [!CAUTION]
+> **不要把障碍停车建立在 `confidence` 或零值计数之上。** 两者从未被观察到变化，
+> 包括模组正在自信地报出错误距离的时候。驱动层的失效保护必须建立在传感器确实
+> 会变化的量上，目前找到的唯一候选是**帧间抖动**。
 
 **`intg`** — the number of laser pulses accumulated for one measurement.
 Returned echo power falls roughly with the square of distance, so weak returns
@@ -149,14 +163,43 @@ therefore means "this measurement was harder to make".
 
 At 1000 mm all twelve points read exactly 40960 = `0xA000`. Twelve independent
 adaptive measurements landing on the same round number indicates a **ceiling**,
-not a coincidence. **Hypothesis, not yet verified**: `intg` at maximum is an
-early indication that the reading is becoming unreliable — available before
-`distance` collapses.
+not a coincidence.
+
+> [!IMPORTANT]
+> **The hypothesis that saturation predicts unreliability was falsified on
+> 2026-09-04.** A black target at 160 mm saturated `intg` at 40960 for 100% of
+> points while returning a 2 mm spread and +3 mm accuracy. Saturation means the
+> echo was weak, and echo strength depends on reflectivity as much as on
+> distance — the bench trend across 300/600/1000 mm only looked like a distance
+> law because reflectivity was held constant.
+>
+> A rule of the form "refuse forward motion when `intg` is maxed" would
+> therefore stop the rover for any dark object anywhere ahead. Saturation is
+> **necessary but not sufficient** for a bad reading, and cannot gate the
+> obstacle stop on its own.
+>
+> Comparing the two saturating cases puts the black target's 905 nm reflectivity
+> near 1/40 of white paper. Since detection range scales as the square root of
+> reflectivity, dark obstacles should be detectable to roughly 1.2 m against the
+> 7.5 m specification — a prediction, not yet measured.
 
 `intg` 是这次测量累加了多少个激光脉冲。回波功率大致按距离平方衰减，弱回波必须
 靠多次累加把信号从环境红外噪声里提出来，累加 N 次信噪比约提升 √N 倍。所以
 `intg` 越高代表"这次测量越吃力"。1000 mm 时 12 个点全部精确等于 0xA000，说明
-撞到了上限。**假说，尚未验证**：`intg` 顶格是读数开始不可信的提前信号。
+撞到了上限。
+
+> [!IMPORTANT]
+> **"顶格即不可信"这个假说已于 2026-09-04 被证伪。** 黑色目标在 160 mm 处
+> 100% 的点顶格 40960，读数极差却只有 2 mm、误差 +3 mm。顶格只说明回波弱，
+> 而回波强弱由反射率和距离共同决定——台面上 300/600/1000 mm 那条趋势之所以
+> 看起来像距离规律，只是因为当时反射率固定不变。
+>
+> 因此"积分顶格就禁止前进"这样的规则，会让小车在前方出现任何深色物体时寸步
+> 难行。顶格对于坏读数是**必要不充分**条件，不能单独作为障碍停车的判据。
+>
+> 对比两个顶格工况，可推出黑色目标在 905 nm 的反射率约为白纸的 1/40。探测
+> 距离按反射率开方缩放，因此深色障碍的可探测距离约为 1.2 m，而非手册的
+> 7.5 m——这是预测，尚未实测。
 
 **`reftof`** — an internal reference channel. Part of the laser never leaves
 the module and strikes the receiver over a fixed-length path, so this value is
@@ -197,15 +240,38 @@ bracket is fitted.**
 
 ## 5. Known unknowns / 已知未知
 
-These must be resolved before the driver layer is written:
+These must be resolved before the driver layer is written. Answers from the
+2026-09-04 session are recorded in
+[`devlog/2026-09-04-lidar-characterization.md`](devlog/2026-09-04-lidar-characterization.md).
 
-| Question / 问题 | Why it matters / 为什么重要 |
+2026-09-04 那次测试的结论记在上述 devlog 中。
+
+| Question / 问题 | Status / 状态 |
 | --- | --- |
-| What does a true no-echo return? | If no-echo and near-contact return the same value, the driver cannot distinguish "about to collide" from "clear road". These demand opposite responses. |
-| Does `confidence` ever leave 100? | If it does, it is the validity flag and the driver becomes simple. |
-| Does `intg` saturation predict bad data? | If so, it gives warning earlier than a distance collapse. |
-| Checksum algorithm? | Frames are currently accepted on sync pattern and length alone. |
-| Maximum usable range on dark and oblique surfaces? | Sets the real detection envelope, which will be shorter than the 7.5 m specification. |
+| What does a true no-echo return? / 真无回波返回什么？ | ⏳ **Open.** Never produced. Every trial so far had a real target in the beam. / **未解决**，至今没有制造出来 |
+| Does `confidence` ever leave 100? / 置信度会不会离开 100？ | ✅ **Answered: no.** 100 in all 7,000+ points across 12 trials, including readings wrong by 200 mm. `zero_pct` likewise never left 0.0%. **Neither field can gate the obstacle stop.** / **已回答：不会。** 12 次试验 7000+ 点全部为 100，包括错了 200 mm 的读数；`zero_pct` 同样恒为 0。**两个字段都不能作为障碍停车的判据。** |
+| Does `intg` saturation predict bad data? / 积分顶格能否预警？ | ✅ **Answered: no.** A black target at 160 mm saturated `intg` while reading +3 mm accurate. `intg` tracks echo weakness — reflectivity *and* distance — not validity. / **已回答：不能。** 黑色目标在 160 mm 处顶格，读数却准到 +3 mm。积分反映回波强弱（反射率与距离共同决定），不反映有效性。 |
+| Checksum algorithm? / 校验算法？ | ⏳ **Open.** Frames still accepted on the 10-byte header and length alone. `data/raw/` now holds twelve captures to work from. / **未解决**，仍按 10 字节帧头加长度接收；`data/raw/` 已有 12 次采集可供离线分析。 |
+| Maximum usable range on dark and oblique surfaces? / 深色与斜面的真实量程？ | ⏳ **Open.** 160 mm works on a black target; the limit was not found. Scaling from the saturation comparison predicts ≈1.2 m against the 7.5 m specification — **a prediction, not a measurement.** / **未解决。** 黑色目标 160 mm 可用，上限未找到；由顶格对比外推约 1.2 m，**这是预测不是实测**。 |
+
+### Added by the 2026-09-04 session / 本次新增的已知量
+
+| Property / 性质 | Value / 数值 |
+| --- | --- |
+| Short-range accuracy, perpendicular / 垂直近距精度 | −2 mm at 300 mm, +3 mm at 160 mm. The August 21 "+72 mm at 300 mm" was a bad reference measurement, not module non-linearity. / 300 mm 处 −2 mm，160 mm 处 +3 mm。8 月 21 日的 +72 mm 是参考距离量错了，不是模组非线性。 |
+| **Beam width / 光束宽度** | **≤ 2 mm at 300 mm; divergence ≤ 0.4°.** Measured by occlusion scan. / **300 mm 处 ≤ 2 mm，发散角 ≤ 0.4°**，由遮挡扫描测得。 |
+| **Coverage vs chassis / 相对车宽的覆盖率** | **≈1.4% of the 230 mm chassis width at 500 mm ahead.** The sensor finds walls and closed doors; it does not find chair legs, floor cables, or door edges. / **在前方 500 mm 处约占 230 mm 车宽的 1.4%。** 它能发现墙和关着的门，发现不了椅子腿、地上的电线、门边。 |
+| Grazing-incidence instability / 掠射角不稳定 | At ~75° the frame-to-frame median swung 365–557 mm (194 mm spread) while `confidence` stayed 100. **Inter-frame spread is currently the only usable degradation signal.** / 约 75° 时帧中位数在 365–557 mm 之间摆动（抖动 194 mm），而置信度仍为 100。**帧间抖动是目前唯一可用的劣化信号。** |
+| `reftof` behaviour / 参考通道表现 | 436–439 across all twelve runs, consistent with the bench 434–440. No drift observed. / 12 次全部落在 436–439，与台面 434–440 一致，未见漂移。 |
+
+> [!WARNING]
+> **A tilt-error curve measured in this session was published and then retracted.**
+> It came from aim-point uncertainty, not from the sensor. Any future trial on a
+> tilted target must locate the beam by occlusion scan first — see
+> [`../notes/debugging/tilt-error-was-aim-point-error.md`](../notes/debugging/tilt-error-was-aim-point-error.md).
+>
+> **本次测出的一条斜面误差曲线已被撤回**，那是瞄准点不确定造成的，不是传感器
+> 特性。今后任何倾斜目标的试验，必须先用遮挡扫描定出光束落点。
 
 ---
 

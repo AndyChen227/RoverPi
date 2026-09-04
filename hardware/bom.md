@@ -31,12 +31,19 @@ They belong to Phase 2 of the roadmap.
 
 The STP-23L was installed at the front of the upper deck on 2026-08-22. Installation
 photographs are in [`photos/2026-08-22-lidar-installation/`](../photos/2026-08-22-lidar-installation/).
-This records physical installation only; post-installation ranging and obstacle-stop
-behavior are not yet verified.
+Ranging from the mounted position was characterized on 2026-09-04: perpendicular
+accuracy within 3 mm at 160–300 mm, and a beam **≤ 2 mm wide at 300 mm**, which
+inspects roughly 1.4% of the 230 mm chassis width at a 500 mm stopping distance.
+The obstacle-stop behavior itself is still unverified — braking distance and the
+sensor-face-to-bumper offset remain unmeasured. See the
+[characterization log](../docs/devlog/2026-09-04-lidar-characterization.md).
 
 STP-23L 已于 2026-08-22 安装在上层平台车头。安装照片见
 [`photos/2026-08-22-lidar-installation/`](../photos/2026-08-22-lidar-installation/)。
-这里只确认机械安装；安装后的测距与障碍停车行为尚未验证。
+2026-09-04 已在安装位置完成测距标定：160–300 mm 垂直目标误差 3 mm 以内，光束在
+300 mm 处**宽度 ≤ 2 mm**，在 500 mm 刹车距离上只覆盖 230 mm 车宽的约 1.4%。
+障碍停车行为本身仍未验证——制动距离与探头面到车头的偏移量都还没有测量。详见
+[标定日志](../docs/devlog/2026-09-04-lidar-characterization.md)。
 
 ## Acquired interface, final retention pending / 已购接口，待最终固定
 

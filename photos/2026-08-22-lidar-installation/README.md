@@ -1,8 +1,11 @@
 # STP-23L lidar installation / STP-23L 激光测距仪安装
 
 **Date / 日期:** 2026-08-22  
-**Status / 状态:** mechanically installed and connected over USB; post-installation ranging and obstacle-stop behavior are not yet verified.  
-**状态说明：** 已完成机械安装并通过 USB 接入；安装后的测距表现与障碍停车功能尚未验证。
+**Status on the day these were taken / 拍摄当天的状态:** mechanically installed and connected over USB; post-installation ranging and obstacle-stop behavior were not yet verified.  
+**拍摄当天状态：** 已完成机械安装并通过 USB 接入；安装后的测距表现与障碍停车功能尚未验证。
+
+**Since then / 之后的进展:** ranging from this mounted position was characterized on 2026-09-04 — see the [characterization log](../../docs/devlog/2026-09-04-lidar-characterization.md). The obstacle stop is still unverified.  
+**之后：** 2026-09-04 已在此安装位置完成测距标定，见[标定日志](../../docs/devlog/2026-09-04-lidar-characterization.md)；障碍停车仍未验证。
 
 This milestone puts the LDROBOT STP-23L single-point time-of-flight rangefinder on
 the rover in its intended fixed, forward-facing position. The sensor sits at the

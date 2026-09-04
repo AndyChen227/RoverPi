@@ -19,7 +19,7 @@
 [![Turning](https://img.shields.io/badge/spin%20turns-verified-22C55E?style=flat-square)](#verification-boundary)
 [![Controller](https://img.shields.io/badge/controller-PS5%20DualSense-2563EB?style=flat-square&logo=playstation&logoColor=white)](#dualsense-control)
 
-### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-08-22-lidar-installation.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md)
+### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-09-04-lidar-characterization.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md)
 
 </div>
 
@@ -73,13 +73,15 @@ Left motors + Right motors
 Forward · Backward · Turn · Stop
 ```
 
-Forward, backward, stop, both spin turns, and stop-on-disconnect are physically verified — and since August 16 they are verified **on the ground**, not only with the wheels lifted. The STP-23L single-point lidar was decoded over USB on August 21 and installed facing forward on August 22. Installation is complete, but post-installation ranging, cable retention, and the obstacle-stop behavior remain separate pending tests. The immediate mobile-base milestones are controller discovery and standalone operation; the immediate sensor milestone is controlled characterization from the mounted position.
+Forward, backward, stop, both spin turns, and stop-on-disconnect are physically verified — and since August 16 they are verified **on the ground**, not only with the wheels lifted. The STP-23L single-point lidar was decoded over USB on August 21, installed facing forward on August 22, and characterized from the mounted position on September 4.
+
+That characterization changed what the obstacle stop can honestly claim. The beam is **≤ 2 mm wide at 300 mm**, which at a plausible stopping distance inspects about **1.4% of the chassis width**. It will find a wall or a closed door every time; a chair leg two centimetres off the axis, a cable on the floor, or the edge of a half-open door will not appear at all. The characterization also showed that `confidence` and the zero-reading count never change, so neither can serve as the validity flag the driver layer was expected to use. The immediate mobile-base milestones are controller discovery and standalone operation; the immediate sensor milestones are braking distance and a fail-safe trigger built from a quantity the sensor actually varies.
 
 <a id="project-status"></a>
 
 ## 📊 Project Status
 
-**Last updated: August 22, 2026**
+**Last updated: September 4, 2026**
 
 | Area | Status | What is true today |
 |---|:---:|---|
@@ -95,7 +97,11 @@ Forward, backward, stop, both spin turns, and stop-on-disconnect are physically 
 | Controller discovery | ⏳ Pending | Current tests still require the active `/dev/input/eventX` path |
 | Disconnect fail-safe | ✅ Verified | Controller powered off mid-drive **on the ground** at 30% PWM; all four wheels stopped immediately |
 | Ground driving | ✅ Verified | About 10 continuous minutes on an indoor wood floor at 30% PWM |
-| STP-23L lidar | ✅ Installed | Fixed at the front of the upper deck and connected over USB; post-installation ranging and obstacle stop are not yet verified |
+| STP-23L lidar | ✅ Installed | Fixed at the front of the upper deck and connected over USB |
+| Lidar ranging | ✅ Characterized | Perpendicular accuracy within 3 mm at 160–300 mm from the mounted position (2026-09-04) |
+| Lidar beam width | ✅ Measured | **≤ 2 mm at 300 mm.** At a 500 mm stopping distance that is ≈1.4% of the 230 mm chassis width |
+| Lidar validity flags | ⚠️ Proven useless | `confidence` read 100 and `zero_pct` read 0 in every trial, including readings wrong by 200 mm. Neither can gate an obstacle stop |
+| Obstacle stop | ⏳ Pending | Braking distance, sensor-to-bumper offset, and the fail-safe trigger are all still unmeasured |
 | Encoder feedback | 🗓️ Planned | Wheel direction, RPM, distance, and odometry |
 | Autonomous navigation | 🔭 Future | Added after the mobile base is dependable |
 
@@ -112,13 +118,14 @@ flowchart LR
     G --> H["Disconnect fail-safe<br/>✅"]
     H --> K["10-min ground drive<br/>✅"]
     K --> L["Forward lidar installed<br/>✅"]
-    L --> I["Controller discovery<br/>🔨 Next"]
+    L --> M["Lidar characterized<br/>✅"]
+    M --> I["Controller discovery<br/>🔨 Next"]
     I --> J["Standalone, no SSH<br/>⏳"]
 
     classDef done fill:#166534,color:#fff,stroke:#22c55e,stroke-width:2px;
     classDef next fill:#92400e,color:#fff,stroke:#f59e0b,stroke-width:2px;
     classDef pending fill:#1f2937,color:#fff,stroke:#64748b,stroke-width:2px;
-    class A,B,C,D,E,F,G,H,K,L done;
+    class A,B,C,D,E,F,G,H,K,L,M done;
     class I next;
     class J pending;
 ```
@@ -286,7 +293,25 @@ Two shared modules hold everything that used to be copied into all seven tests:
 - **spin turns under floor friction**: the rover rotates cleanly in place on wood, without the
   binding that a four-wheel skid-steer platform can show;
 - **the disconnect fail-safe on the ground**, with the rover moving under its own weight rather
-  than free-spinning in the air.
+  than free-spinning in the air;
+- **STP-23L perpendicular accuracy from the mounted position**: 300 mm read as 298 mm, 160 mm read
+  as 163 mm, across twelve labeled captures at 10 Hz with zero dropped bytes;
+- **STP-23L beam width**: ≤ 2 mm at 300 mm by occlusion scan, a divergence of ≤ 0.4°.
+
+### 🔦 Measured, and it constrains the design
+
+The lidar beam is a needle. At a 500 mm stopping distance it is about 3 mm across, against a
+chassis 230 mm wide — **it inspects roughly 1.4% of the width the rover has to clear**.
+
+It will find a wall or a closed door every time. A chair leg two centimetres off the axis, a
+cable on the floor, the edge of a half-open door, or a foot will not appear at all. This is not
+a defect; it is what a fixed single-point rangefinder is. But the Phase 1 behavior must
+therefore be described as **stopping for walls directly ahead**, never as *obstacle detection*.
+The dangerous failure is not the coverage — it is believing the coverage is higher.
+
+Separately, `confidence` and the zero-reading count were shown to be inert: both held constant
+through readings that were wrong by more than 200 mm. **Neither can serve as a validity flag**,
+which removes the mechanism the obstacle stop was originally expected to use.
 
 ### ⏳ Not implemented yet
 
@@ -366,6 +391,22 @@ The detailed exit criteria for every phase are maintained in [`docs/roadmap.md`]
 
 ## 📓 Latest Development Log
 
+### September 4, 2026 — What the mounted lidar can and cannot see
+
+Twelve labeled captures from the installed position. Short-range accuracy is good
+(300 mm read as 298 mm), which closes the questionable +72 mm result from the bench
+session as a bad reference measurement. Two fields the driver layer was expected to
+rely on turned out to be inert: `confidence` read 100 and the zero count read 0 in
+every trial, including readings wrong by more than 200 mm.
+
+The result that matters is the beam width. An occlusion scan put it at **≤ 2 mm at
+300 mm**, so the sensor inspects roughly **1.4% of the width the rover has to clear**.
+The session also produced a tilt-error curve that was published and then withdrawn
+when a follow-up showed the error changing sign at a constant angle — it came from
+aim-point uncertainty, not from the module.
+
+➡️ **[Read the full bilingual characterization log](docs/devlog/2026-09-04-lidar-characterization.md)** · [the retracted conclusion, written up](notes/debugging/tilt-error-was-aim-point-error.md) · [trial plan and method](docs/lidar-characterization.md)
+
 ### August 22, 2026 — STP-23L installed on the rover
 
 The STP-23L is now fixed at the front of the upper deck and points in the rover's
@@ -384,8 +425,9 @@ behavior, sensor geometry, braking distance, and the obstacle-stop layer remain 
 1. 🔧 Secure the CH9102F adapter and loose lidar cables clear of the wheels, then measure
    sensor height and the sensor-face-to-bumper offset.
 2. 🔎 Discover the DualSense by identity instead of fixed `eventX`.
-3. 📡 Re-test the mounted STP-23L against a tape measure and deliberately produce no-echo,
-   low-return, dark, and angled-target conditions.
+3. 📡 Finish the STP-23L characterization: a true no-echo condition, the dark-target range
+   limit, and a beam-alignment scan at a second distance. *(Accuracy, beam width, and the
+   validity-flag question were settled on September 4.)*
 4. 🛑 Add an obstacle stop that vetoes a forward command, with the braking distance at
    30% PWM measured first so the threshold comes from data rather than a guess.
 5. 🔌 Run safely without an active SSH session, and at planned startup.
@@ -445,11 +487,13 @@ Raspberry Pi 5
 前进 · 后退 · 转向 · 停止
 ```
 
-前进、后退、停止、左右原地转向和断线自动停车都已完成实体测试——并且从 8 月 16 日起，这些验证是在**地面**上完成的，不再只是架空。STP-23L 单点激光测距仪已于 8 月 21 日通过 USB 完成协议解码，并于 8 月 22 日固定朝前安装到小车上。机械安装已经完成，但安装后的测距、线束最终固定与障碍停车仍需分别验证。移动底盘的下一项里程碑是手柄自动发现和无 SSH 独立运行；传感器的下一项里程碑是在安装位置完成受控标定。
+前进、后退、停止、左右原地转向和断线自动停车都已完成实体测试——并且从 8 月 16 日起，这些验证是在**地面**上完成的，不再只是架空。STP-23L 单点激光测距仪已于 8 月 21 日通过 USB 完成协议解码，8 月 22 日固定朝前安装，9 月 4 日在安装位置完成第一轮受控标定。
+
+这轮标定改变了障碍停车能够如实宣称的内容。光束在 300 mm 处**宽度不超过 2 mm**，在一个合理的刹车距离上只检查**约 1.4% 的车宽**。它每次都能发现墙和关着的门；偏离光轴两厘米的椅子腿、地上的电线、半开门的边缘则完全不会出现。标定同时证明 `confidence` 和零值计数从不变化，因此都无法充当驱动层原本预期使用的有效性标志。移动底盘的下一项里程碑是手柄自动发现和无 SSH 独立运行；传感器的下一项里程碑是制动距离，以及用一个传感器真正会变化的量来构造失效保护。
 
 ## 📊 项目状态
 
-**最后更新：2026 年 8 月 22 日**
+**最后更新：2026 年 9 月 4 日**
 
 | 部分 | 状态 | 当前真实情况 |
 |---|:---:|---|
@@ -465,7 +509,11 @@ Raspberry Pi 5
 | 手柄自动发现 | ⏳ 待完成 | 当前仍需填写本次连接的 `/dev/input/eventX` |
 | 断线安全停车 | ✅ 已验证 | **地面** 30% PWM 行驶中关闭手柄电源，四轮立即停止 |
 | 地面行驶 | ✅ 已验证 | 室内木地板，30% PWM，连续约 10 分钟 |
-| STP-23L 激光 | ✅ 已安装 | 固定在上层平台车头并通过 USB 接入；安装后测距与障碍停车尚未验证 |
+| STP-23L 激光 | ✅ 已安装 | 固定在上层平台车头并通过 USB 接入 |
+| 激光测距精度 | ✅ 已标定 | 安装位置下，160–300 mm 垂直目标误差在 3 mm 以内（2026-09-04） |
+| 激光光束宽度 | ✅ 已测量 | **300 mm 处 ≤ 2 mm。** 在 500 mm 刹车距离上约占 230 mm 车宽的 1.4% |
+| 激光有效性字段 | ⚠️ 已证明无用 | 所有试验中 `confidence` 恒为 100、零值恒为 0，包括错了 200 mm 的读数。两者都不能作为障碍停车的判据 |
+| 障碍停车 | ⏳ 待完成 | 制动距离、探头到车头偏移、失效保护触发条件均未测量 |
 | 编码器反馈 | 🗓️ 已规划 | 测量方向、转速、距离与里程 |
 | 自主导航 | 🔭 未来阶段 | 移动底盘可靠后再加入 |
 
@@ -482,13 +530,14 @@ flowchart LR
     G --> H["断线安全停车<br/>✅"]
     H --> K["10 分钟地面行驶<br/>✅"]
     K --> L["前向激光已安装<br/>✅"]
-    L --> I["手柄自动发现<br/>🔨 下一步"]
+    L --> M["激光完成标定<br/>✅"]
+    M --> I["手柄自动发现<br/>🔨 下一步"]
     I --> J["无 SSH 独立运行<br/>⏳"]
 
     classDef done fill:#166534,color:#fff,stroke:#22c55e,stroke-width:2px;
     classDef next fill:#92400e,color:#fff,stroke:#f59e0b,stroke-width:2px;
     classDef pending fill:#1f2937,color:#fff,stroke:#64748b,stroke-width:2px;
-    class A,B,C,D,E,F,G,H,K,L done;
+    class A,B,C,D,E,F,G,H,K,L,M done;
     class I next;
     class J pending;
 ```
@@ -645,7 +694,23 @@ Linux 会动态分配 `/dev/input/eventX`。`event11` 只在某一次实测连�
 - **连续约 10 分钟地面行驶**：室内木地板、30% PWM，使用 `test_gamepad_all_motors.py`，
   前进、后退、停止与左右原地转在地面上的表现与架空一致；
 - **地面摩擦下的原地转向**：小车在木地板上能干脆地原地旋转，没有出现四轮滑移底盘常见的卡滞；
-- **地面状态下的断线安全停车**：小车承载自身重量行进中断线，而非架空空转。
+- **地面状态下的断线安全停车**：小车承载自身重量行进中断线，而非架空空转；
+- **安装位置下的 STP-23L 垂直测距精度**：300 mm 读到 298 mm，160 mm 读到 163 mm，
+  共 12 次带标注采集，帧率 10 Hz，丢弃字节为 0；
+- **STP-23L 光束宽度**：遮挡扫描测得 300 mm 处 ≤ 2 mm，发散角 ≤ 0.4°。
+
+### 🔦 已测量，并且限制了设计
+
+激光光束是一根针。在 500 mm 的刹车距离上，它大约 3 mm 宽，而底盘宽 230 mm——
+**它检查的宽度约占小车必须通过的宽度的 1.4%**。
+
+墙和关着的门每次都能发现。偏离光轴两厘米的椅子腿、地上的电线、半开门的边缘、人的脚，
+则完全不会出现。这不是缺陷，这就是固定单点测距的本来面目。但因此第 1 阶段的功能必须
+描述为**对正前方的墙面停车**，绝不能描述为"障碍探测"。危险的不是这个覆盖率，而是
+**以为覆盖率比这高**。
+
+另外，`confidence` 与零值计数已被证明是死的：在错了 200 mm 以上的读数中两者依然不变。
+**它们都不能充当有效性标志**，而这正是障碍停车原本预期使用的机制。
 
 ### ⏳ 尚未实现
 
@@ -722,6 +787,19 @@ flowchart LR
 
 ## 📓 最新开发日志
 
+### 2026 年 9 月 4 日——安装后的激光能看见什么、看不见什么
+
+在安装位置完成 12 次带标注采集。近距精度良好（300 mm 读到 298 mm），这把台面测试中
+那个可疑的 +72 mm 结果判定为参考距离量错，而不是模组非线性。两个原本预期供驱动层使用的
+字段被证明是死的：所有试验中 `confidence` 恒为 100、零值计数恒为 0，包括那些错了
+200 mm 以上的读数。
+
+真正重要的结果是光束宽度。遮挡扫描测得**300 mm 处 ≤ 2 mm**，也就是说传感器检查的宽度
+只占**小车必须通过的宽度的约 1.4%**。本次还得出过一条斜面误差曲线，随后被撤回——后续
+试验显示误差在角度不变时变了号，那来自瞄准点的不确定性，不是模组特性。
+
+➡️ **[阅读完整中英双语标定日志](docs/devlog/2026-09-04-lidar-characterization.md)** · [被撤回结论的完整记录](notes/debugging/tilt-error-was-aim-point-error.md) · [试验计划与方法](docs/lidar-characterization.md)
+
 ### 2026 年 8 月 22 日——STP-23L 安装到小车
 
 STP-23L 现已固定在上层平台车头并朝向小车正前方。传感器线束连接上层平台的 CH9102F
@@ -737,7 +815,8 @@ USB 转串口模块，沿用 8 月 21 日台面测试取得可信数据的 USB �
 
 1. 🔧 把 CH9102F 转接模块与松散激光线束固定好并远离车轮，再测量传感器高度和探头面到车头的偏移量。
 2. 🔎 根据设备身份自动寻找 DualSense，不再写死 `eventX`。
-3. 📡 在安装位置重新用卷尺测试 STP-23L，并主动制造无回波、弱回波、深色与斜面目标条件。
+3. 📡 完成 STP-23L 剩余标定：真正的无回波条件、深色目标量程上限、以及在第二个距离上
+   做光束指向扫描。*（精度、光束宽度与有效性字段问题已于 9 月 4 日解决。）*
 4. 🛑 加入否决前进命令的障碍停车，先测出 30% PWM 下的制动距离，让阈值来自数据而不是猜测。
 5. 🔌 验证无 SSH 连接和开机自启动时也能安全独立运行。
 6. 📏 实测开环直线性：固定距离内保持前进命令、不做任何修正，记录横向偏移。
