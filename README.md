@@ -18,8 +18,9 @@
 [![Movement](https://img.shields.io/badge/FWD%20%7C%20REV%20%7C%20STOP-verified-22C55E?style=flat-square)](#project-status)
 [![Turning](https://img.shields.io/badge/spin%20turns-verified-22C55E?style=flat-square)](#verification-boundary)
 [![Controller](https://img.shields.io/badge/controller-PS5%20DualSense-2563EB?style=flat-square&logo=playstation&logoColor=white)](#dualsense-control)
+[![Hardware track](https://img.shields.io/badge/hardware%20track-RoverSpine-8B5CF6?style=flat-square)](https://github.com/AndyChen227/RoverSpine)
 
-### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-09-04-lidar-characterization.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md)
+### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-09-04-lidar-characterization.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md) · [RoverSpine](https://github.com/AndyChen227/RoverSpine)
 
 </div>
 
@@ -388,6 +389,42 @@ flowchart LR
 | 7 | Localization, SLAM, planning, and autonomy | 🔭 Future |
 
 The detailed exit criteria for every phase are maintained in [`docs/roadmap.md`](docs/roadmap.md).
+
+## 🧠 Companion Repository — RoverSpine
+
+Every board on this rover is off-the-shelf, and every safety mechanism it has
+lives inside Python. That second fact is the problem:
+the dead zone, the protected reversal, and the controller-disconnect watchdog
+are all verified and all excellent, and **all of them stop existing the moment
+the Pi hangs** — at which instant the last PWM value is still applied to the
+pins and the rover keeps driving.
+
+[**RoverSpine**](https://github.com/AndyChen227/RoverSpine) is the separate
+repository that answers this, by designing the rover's own electronics from
+zero PCB experience over roughly twelve months. The Pi stays the brain; those
+boards are the spine, and the point of a spine is that reflexes — a heartbeat
+watchdog, an emergency stop, an over-current trip — do not go through the brain.
+
+The two repositories divide by one rule:
+
+> **Facts about the rover live here. Facts about the boards live in RoverSpine.**
+
+The encoder PPR and its output voltage are facts about this rover's motors, so
+they get measured and recorded here, and RoverSpine merely references them as
+design inputs. Why a board went to revision B, and what its output ripple
+measured, live there.
+
+| RoverSpine stage | What it changes on this rover | Meets this roadmap at |
+|:---:|---|---|
+| 1 | Adds status LEDs, so the rover's state is visible with no terminal | Phase 1 — "run without an active SSH session" |
+| 2 | Replaces the seven dupont control wires with keyed connectors, and brings in the encoder inputs | Phase 2 |
+| 3 | Adds a hardware watchdog, quadrature decoding, battery monitoring, and an E-stop; retires the CH9102F adapter | Phase 1 and Phase 2 |
+| 4 | Replaces the USB power bank with a 5 V regulator | — |
+| 5 | Replaces the WHEELTEC driver, and adds per-wheel current sensing | Phase 3 — PID and stall detection |
+
+Nothing has been fabricated yet, and no result from that track is claimed here
+until it has been verified **on this rover**, under the same rules as everything
+else in this README.
 
 ## 📓 Latest Development Log
 
@@ -784,6 +821,37 @@ flowchart LR
 | 7 | 定位、SLAM、规划与自主导航 | 🔭 未来 |
 
 每个阶段的详细完成条件记录在 [`docs/roadmap.md`](docs/roadmap.md)。
+
+## 🧠 配套仓库——RoverSpine
+
+这台车上的每一块电路板都是买来的成品，而它拥有的每一个安全机制都活在 Python 里。
+问题出在后面这一点：死区规则、换向前的断电保护、手柄断线看门狗，全都经过实测验证、
+也都写得很好，但**它们在 Pi 死机的那一刻同时消失**——而在那一刻，最后一个 PWM 值
+仍然挂在引脚上，车会继续往前开。
+
+[**RoverSpine**](https://github.com/AndyChen227/RoverSpine) 是回答这个问题的独立
+仓库：用大约十二个月，从完全没有 PCB 经验开始，自己设计这台车的电子系统。Pi 仍然是
+大脑，那些板子是脊髓——而脊髓的意义就在于，**反射弧不经过大脑**：心跳看门狗、急停
+按钮、过流保护，每一个都是大脑不在了也必须发生的动作。
+
+两个仓库按一条规矩分工：
+
+> **关于车的事实住在这里，关于板子的事实住在 RoverSpine。**
+
+编码器的 PPR 和输出电平是**这台车上电机的事实**，所以在这边测量和记录，RoverSpine
+只把它当作设计输入来引用。某块板为什么改到 B 版、它的输出纹波是多少，是**板子的
+事实**，住在那边。
+
+| RoverSpine 阶段 | 对这台车的改动 | 与本路线图的交汇 |
+|:---:|---|---|
+| 1 | 增加状态指示灯，不用终端也能看到车的状态 | 第 1 阶段——"脱离 SSH 独立运行" |
+| 2 | 用带锁扣的连接器替换 7 根杜邦控制线，并接入编码器输入 | 第 2 阶段 |
+| 3 | 增加硬件看门狗、正交解码、电池监测与急停；同时淘汰 CH9102F 转接板 | 第 1、2 阶段 |
+| 4 | 用 5V 稳压替换充电宝 | — |
+| 5 | 替换 WHEELTEC 驱动板，并增加单轮电流采样 | 第 3 阶段——PID 与堵转检测 |
+
+目前那边还没有打样过任何板子。在**这台车上**验证通过之前，那条线的任何结果都不会
+写进本文档——和本 README 里其他所有内容适用同一条规矩。
 
 ## 📓 最新开发日志
 

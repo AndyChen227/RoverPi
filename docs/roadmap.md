@@ -16,6 +16,30 @@ distance sensor. Neither chain substitutes for the other.
 **"我在哪"**来自轮式编码器,激光对它没有任何贡献。因此轨迹图依赖第 2、3 阶段,
 而不依赖任何测距传感器。两条链路不能互相替代。
 
+## The hardware track / 硬件线
+
+The phases below describe what the **rover** does. A separate repository,
+[RoverSpine](https://github.com/AndyChen227/RoverSpine), describes the
+**electronics it runs on** — a twelve-month track designing custom boards from
+zero PCB experience. The two advance independently and are never blocked on each
+other: every RoverSpine board keeps the part it replaces, so this roadmap can
+always fall back to the off-the-shelf hardware it was verified on.
+
+Where they touch: RoverSpine Stage 1 serves the "no SSH" milestone below,
+Stage 2 brings in the encoder wiring for Phase 2, Stage 3 adds a watchdog that
+survives a hung Pi plus quadrature decoding that Python may not keep up with,
+and Stage 5 adds the per-wheel current sensing that Phase 3 wants.
+
+下面的阶段描述的是**车**能做什么。另一个仓库
+[RoverSpine](https://github.com/AndyChen227/RoverSpine) 描述的是**车跑在什么电子
+系统上**——一条从零 PCB 基础开始、为期十二个月的自制电路板路线。两条线各自推进，
+互不阻塞：RoverSpine 每一个阶段都保留被它替换掉的部件，所以本路线图随时可以退回到
+当初验证时用的成品硬件。
+
+交汇点：Stage 1 服务于下面的"无 SSH 独立运行"；Stage 2 引入第 2 阶段的编码器接线；
+Stage 3 增加一个 Pi 死机后仍然有效的看门狗，以及 Python 可能跟不上的正交解码；
+Stage 5 增加第 3 阶段需要的单轮电流采样。
+
 ## Phase 0 — Mechanical assembly / 机械组装
 
 - [x] Assemble the four-wheel chassis.
@@ -73,7 +97,8 @@ This phase gates the trajectory plot. Nothing downstream of it can report positi
 
 本阶段是轨迹图的前置条件,在它之前没有任何东西能报告位置。
 
-- [ ] Verify encoder power and voltage compatibility. **Do this before wiring anything:** Raspberry Pi 5 GPIO is not 5 V tolerant, and an encoder powered at 5 V may output 5 V logic.
+- [ ] Verify encoder power and voltage compatibility. **Do this before wiring anything:** Raspberry Pi 5 GPIO is not 5 V tolerant, and an encoder powered at 5 V may output 5 V logic. *(This measurement, and the encoder PPR below, are also the design inputs that gate [RoverSpine](https://github.com/AndyChen227/RoverSpine) Stage 2. They are facts about this rover's motors, so they are measured and recorded here. / 这项测量和下面的 PPR 同时也是 RoverSpine 第 2 阶段的设计输入。它们是这台车上电机的事实，因此在本仓库测量和记录。)*
+- [ ] Determine the encoder PPR by turning a wheel through a known number of revolutions and counting pulses.
 - [ ] Read quadrature A/B signals from each wheel.
 - [ ] Determine direction, RPM, and traveled distance.
 - [ ] Compare all four wheels under the same command.
