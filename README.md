@@ -21,7 +21,7 @@
 [![360 lidar](https://img.shields.io/badge/RPLIDAR%20C1-bring--up-F59E0B?style=flat-square)](docs/rplidar-c1.md)
 [![Hardware track](https://img.shields.io/badge/hardware%20track-RoverSpine-8B5CF6?style=flat-square)](https://github.com/AndyChen227/RoverSpine)
 
-### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-09-10-11-rplidar-c1-bringup.md) · [C1 plan](docs/rplidar-c1.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md) · [RoverSpine](https://github.com/AndyChen227/RoverSpine)
+### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-09-10-11-rplidar-c1-bringup.md) · [C1 plan](docs/rplidar-c1.md) · [Wiring](#pi-driver-wiring) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md) · [RoverSpine](https://github.com/AndyChen227/RoverSpine)
 
 </div>
 
@@ -218,6 +218,126 @@ All GPIO references use **BCM numbering**.
 |---|---|---:|---:|---:|---|
 | Left motors | Channel 1 | GPIO12 | GPIO23 | GPIO24 | `INA1 off` · `INB1 on` |
 | Right motors | Channel 2 | GPIO13 | GPIO5 | GPIO6 | `INA2 on` · `INB2 off` |
+
+<a id="pi-driver-wiring"></a>
+
+### 🔌 Pi-to-Driver Wiring — Seven Dupont Wires
+
+If the control wires ever come out, this is how they go back. It is the map physically verified on August 10, 2026, and the one [`tests/rover_pins.py`](tests/rover_pins.py) drives.
+
+> [!CAUTION]
+> **Power everything off before touching the header:** main motor switch off (or the LiPo unplugged), and the Raspberry Pi shut down and unplugged. A dupont wire that slips onto a 5 V pin while powered can destroy the Pi.
+
+<table>
+  <tr>
+    <th align="center">Channel</th>
+    <th align="center">Driver label</th>
+    <th align="left">Signal</th>
+    <th align="center">Pi physical pin</th>
+    <th align="center">BCM</th>
+    <th align="center">Header row</th>
+  </tr>
+  <tr>
+    <td rowspan="3" align="center">🟦<br><b>Channel 1</b><br><sub>left motors</sub></td>
+    <td align="center"><code>P1</code></td>
+    <td>Speed · PWM</td>
+    <td align="center"><kbd>32</kbd></td>
+    <td align="center">GPIO12</td>
+    <td align="center">outer</td>
+  </tr>
+  <tr>
+    <td align="center"><code>A1</code></td>
+    <td>Direction A</td>
+    <td align="center"><kbd>16</kbd></td>
+    <td align="center">GPIO23</td>
+    <td align="center">outer</td>
+  </tr>
+  <tr>
+    <td align="center"><code>B1</code></td>
+    <td>Direction B</td>
+    <td align="center"><kbd>18</kbd></td>
+    <td align="center">GPIO24</td>
+    <td align="center">outer</td>
+  </tr>
+  <tr>
+    <td rowspan="3" align="center">🟧<br><b>Channel 2</b><br><sub>right motors</sub></td>
+    <td align="center"><code>P2</code></td>
+    <td>Speed · PWM</td>
+    <td align="center"><kbd>33</kbd></td>
+    <td align="center">GPIO13</td>
+    <td align="center">inner</td>
+  </tr>
+  <tr>
+    <td align="center"><code>A2</code></td>
+    <td>Direction A</td>
+    <td align="center"><kbd>29</kbd></td>
+    <td align="center">GPIO5</td>
+    <td align="center">inner</td>
+  </tr>
+  <tr>
+    <td align="center"><code>B2</code></td>
+    <td>Direction B</td>
+    <td align="center"><kbd>31</kbd></td>
+    <td align="center">GPIO6</td>
+    <td align="center">inner</td>
+  </tr>
+  <tr>
+    <td align="center">⬛<br><b>Ground</b></td>
+    <td align="center"><code>G</code></td>
+    <td>Signal reference</td>
+    <td align="center"><kbd>39</kbd></td>
+    <td align="center">GND</td>
+    <td align="center">inner</td>
+  </tr>
+</table>
+
+#### Where the pins are on the 40-pin header
+
+Pin 1 is at the end of the header **farthest from the USB and Ethernet ports**, and its solder pad on the underside is square. Odd pins form the inner row; even pins run along the board edge. To confirm on the Pi itself, run `pinout`.
+
+<table>
+  <tr><th colspan="4" align="center">▲ Pin 1 end · away from the USB ports</th></tr>
+  <tr><th align="right">Inner row · odd</th><th align="center">Pin</th><th align="center">Pin</th><th align="left">Outer row · board edge · even</th></tr>
+  <tr><td align="right">⚠️ <b>3.3 V</b></td><td align="center">1</td><td align="center">2</td><td>⚠️ <b>5 V</b></td></tr>
+  <tr><td align="right"><sub>GPIO2</sub></td><td align="center"><sub>3</sub></td><td align="center">4</td><td>⚠️ <b>5 V</b></td></tr>
+  <tr><td align="right"><sub>GPIO3</sub></td><td align="center"><sub>5</sub></td><td align="center"><sub>6</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO4</sub></td><td align="center"><sub>7</sub></td><td align="center"><sub>8</sub></td><td><sub>GPIO14</sub></td></tr>
+  <tr><td align="right"><sub>GND</sub></td><td align="center"><sub>9</sub></td><td align="center"><sub>10</sub></td><td><sub>GPIO15</sub></td></tr>
+  <tr><td align="right"><sub>GPIO17</sub></td><td align="center"><sub>11</sub></td><td align="center"><sub>12</sub></td><td><sub>GPIO18</sub></td></tr>
+  <tr><td align="right"><sub>GPIO27</sub></td><td align="center"><sub>13</sub></td><td align="center"><sub>14</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO22</sub></td><td align="center"><sub>15</sub></td><td align="center"><kbd>16</kbd></td><td>🟦 <b>A1</b> <sub>GPIO23</sub></td></tr>
+  <tr><td align="right">⚠️ <b>3.3 V</b></td><td align="center">17</td><td align="center"><kbd>18</kbd></td><td>🟦 <b>B1</b> <sub>GPIO24</sub></td></tr>
+  <tr><td align="right"><sub>GPIO10</sub></td><td align="center"><sub>19</sub></td><td align="center"><sub>20</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO9</sub></td><td align="center"><sub>21</sub></td><td align="center"><sub>22</sub></td><td><sub>GPIO25</sub></td></tr>
+  <tr><td align="right"><sub>GPIO11</sub></td><td align="center"><sub>23</sub></td><td align="center"><sub>24</sub></td><td><sub>GPIO8</sub></td></tr>
+  <tr><td align="right"><sub>GND</sub></td><td align="center"><sub>25</sub></td><td align="center"><sub>26</sub></td><td><sub>GPIO7</sub></td></tr>
+  <tr><td align="right"><sub>GPIO0</sub></td><td align="center"><sub>27</sub></td><td align="center"><sub>28</sub></td><td><sub>GPIO1</sub></td></tr>
+  <tr><td align="right"><sub>GPIO5</sub> <b>A2</b> 🟧</td><td align="center"><kbd>29</kbd></td><td align="center"><sub>30</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO6</sub> <b>B2</b> 🟧</td><td align="center"><kbd>31</kbd></td><td align="center"><kbd>32</kbd></td><td>🟦 <b>P1</b> <sub>GPIO12</sub></td></tr>
+  <tr><td align="right"><sub>GPIO13</sub> <b>P2</b> 🟧</td><td align="center"><kbd>33</kbd></td><td align="center"><sub>34</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO19</sub></td><td align="center"><sub>35</sub></td><td align="center"><sub>36</sub></td><td><sub>GPIO16</sub></td></tr>
+  <tr><td align="right"><sub>GPIO26</sub></td><td align="center"><sub>37</sub></td><td align="center"><sub>38</sub></td><td><sub>GPIO20</sub></td></tr>
+  <tr><td align="right"><sub>GND</sub> <b>G</b> ⬛</td><td align="center"><kbd>39</kbd></td><td align="center"><sub>40</sub></td><td><sub>GPIO21</sub></td></tr>
+  <tr><th colspan="4" align="center">▼ USB and Ethernet end</th></tr>
+</table>
+
+> [!TIP]
+> **Easy to remember:** the right channel sits together on the inner row — **29 · 31 · 33** are **A2 · B2 · P2**. **P1** is directly across from B2, on **32**. **G** is the last inner pin, **39**. The left direction pair **A1 · B1** is on the outer row at **16 · 18**.
+
+#### After plugging in
+
+1. Count **exactly seven** wires. Nothing on power pins 1, 2, 4 or 17, and no other pin used on either board.
+2. Lift all four wheels, power up, and run `tests/test_motor_channel1.py` — the **left** side should turn rover-forward for one second.
+3. Run `tests/test_motor_channel2.py` — the **right** side should turn rover-forward.
+4. Run `tests/test_all_motors.py` — all four wheels go forward, stop, backward, stop.
+
+| Symptom | Most likely cause |
+|---|---|
+| The other side moves | Channel 1 and Channel 2 wires swapped |
+| Correct side, wrong direction | `A` and `B` swapped on that channel |
+| Nothing moves, no sound at all | `G` loose on pin 39, or a break in the motor-power path — see the [loose fuse holder](notes/debugging/loose-fuse-holder.md) |
+
+Wire colours were never recorded, so match wires by the label printed on the driver board, not by colour. Unused pins in the header map follow the standard Raspberry Pi 40-pin layout.
 
 ### Movement truth table
 
@@ -693,6 +813,126 @@ flowchart LR
 |---|---|---:|---:|---:|---|
 | 左侧电机 | Channel 1 | GPIO12 | GPIO23 | GPIO24 | `INA1 off` · `INB1 on` |
 | 右侧电机 | Channel 2 | GPIO13 | GPIO5 | GPIO6 | `INA2 on` · `INB2 off` |
+
+<a id="pi-driver-wiring-zh"></a>
+
+### 🔌 树莓派 → 驱动板接线（7 根杜邦线）
+
+控制线一旦拔下来，按这里插回去。这就是 2026 年 8 月 10 日在实车上验证通过、[`tests/rover_pins.py`](tests/rover_pins.py) 实际使用的那一套映射。
+
+> [!CAUTION]
+> **碰排针之前先全部断电：** 关闭电机总开关（或拔掉 LiPo），树莓派关机并拔掉电源。带电时杜邦线一旦滑到 5 V 针上，可能直接烧坏树莓派。
+
+<table>
+  <tr>
+    <th align="center">通道</th>
+    <th align="center">驱动板标签</th>
+    <th align="left">信号</th>
+    <th align="center">树莓派物理针脚</th>
+    <th align="center">BCM</th>
+    <th align="center">所在排</th>
+  </tr>
+  <tr>
+    <td rowspan="3" align="center">🟦<br><b>Channel 1</b><br><sub>左侧电机</sub></td>
+    <td align="center"><code>P1</code></td>
+    <td>速度 · PWM</td>
+    <td align="center"><kbd>32</kbd></td>
+    <td align="center">GPIO12</td>
+    <td align="center">外排</td>
+  </tr>
+  <tr>
+    <td align="center"><code>A1</code></td>
+    <td>方向 A</td>
+    <td align="center"><kbd>16</kbd></td>
+    <td align="center">GPIO23</td>
+    <td align="center">外排</td>
+  </tr>
+  <tr>
+    <td align="center"><code>B1</code></td>
+    <td>方向 B</td>
+    <td align="center"><kbd>18</kbd></td>
+    <td align="center">GPIO24</td>
+    <td align="center">外排</td>
+  </tr>
+  <tr>
+    <td rowspan="3" align="center">🟧<br><b>Channel 2</b><br><sub>右侧电机</sub></td>
+    <td align="center"><code>P2</code></td>
+    <td>速度 · PWM</td>
+    <td align="center"><kbd>33</kbd></td>
+    <td align="center">GPIO13</td>
+    <td align="center">内排</td>
+  </tr>
+  <tr>
+    <td align="center"><code>A2</code></td>
+    <td>方向 A</td>
+    <td align="center"><kbd>29</kbd></td>
+    <td align="center">GPIO5</td>
+    <td align="center">内排</td>
+  </tr>
+  <tr>
+    <td align="center"><code>B2</code></td>
+    <td>方向 B</td>
+    <td align="center"><kbd>31</kbd></td>
+    <td align="center">GPIO6</td>
+    <td align="center">内排</td>
+  </tr>
+  <tr>
+    <td align="center">⬛<br><b>信号地</b></td>
+    <td align="center"><code>G</code></td>
+    <td>参考地</td>
+    <td align="center"><kbd>39</kbd></td>
+    <td align="center">GND</td>
+    <td align="center">内排</td>
+  </tr>
+</table>
+
+#### 这些针在 40 针排针上的位置
+
+1 号针在排针**远离 USB 口和网口**的那一端，背面焊盘是方形的。奇数针是靠里的内排，偶数针沿着板子边缘排列。想在树莓派上确认，可以运行 `pinout`。
+
+<table>
+  <tr><th colspan="4" align="center">▲ 1 号针一端 · 远离 USB 口</th></tr>
+  <tr><th align="right">内排 · 奇数</th><th align="center">针</th><th align="center">针</th><th align="left">外排 · 板边 · 偶数</th></tr>
+  <tr><td align="right">⚠️ <b>3.3 V</b></td><td align="center">1</td><td align="center">2</td><td>⚠️ <b>5 V</b></td></tr>
+  <tr><td align="right"><sub>GPIO2</sub></td><td align="center"><sub>3</sub></td><td align="center">4</td><td>⚠️ <b>5 V</b></td></tr>
+  <tr><td align="right"><sub>GPIO3</sub></td><td align="center"><sub>5</sub></td><td align="center"><sub>6</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO4</sub></td><td align="center"><sub>7</sub></td><td align="center"><sub>8</sub></td><td><sub>GPIO14</sub></td></tr>
+  <tr><td align="right"><sub>GND</sub></td><td align="center"><sub>9</sub></td><td align="center"><sub>10</sub></td><td><sub>GPIO15</sub></td></tr>
+  <tr><td align="right"><sub>GPIO17</sub></td><td align="center"><sub>11</sub></td><td align="center"><sub>12</sub></td><td><sub>GPIO18</sub></td></tr>
+  <tr><td align="right"><sub>GPIO27</sub></td><td align="center"><sub>13</sub></td><td align="center"><sub>14</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO22</sub></td><td align="center"><sub>15</sub></td><td align="center"><kbd>16</kbd></td><td>🟦 <b>A1</b> <sub>GPIO23</sub></td></tr>
+  <tr><td align="right">⚠️ <b>3.3 V</b></td><td align="center">17</td><td align="center"><kbd>18</kbd></td><td>🟦 <b>B1</b> <sub>GPIO24</sub></td></tr>
+  <tr><td align="right"><sub>GPIO10</sub></td><td align="center"><sub>19</sub></td><td align="center"><sub>20</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO9</sub></td><td align="center"><sub>21</sub></td><td align="center"><sub>22</sub></td><td><sub>GPIO25</sub></td></tr>
+  <tr><td align="right"><sub>GPIO11</sub></td><td align="center"><sub>23</sub></td><td align="center"><sub>24</sub></td><td><sub>GPIO8</sub></td></tr>
+  <tr><td align="right"><sub>GND</sub></td><td align="center"><sub>25</sub></td><td align="center"><sub>26</sub></td><td><sub>GPIO7</sub></td></tr>
+  <tr><td align="right"><sub>GPIO0</sub></td><td align="center"><sub>27</sub></td><td align="center"><sub>28</sub></td><td><sub>GPIO1</sub></td></tr>
+  <tr><td align="right"><sub>GPIO5</sub> <b>A2</b> 🟧</td><td align="center"><kbd>29</kbd></td><td align="center"><sub>30</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO6</sub> <b>B2</b> 🟧</td><td align="center"><kbd>31</kbd></td><td align="center"><kbd>32</kbd></td><td>🟦 <b>P1</b> <sub>GPIO12</sub></td></tr>
+  <tr><td align="right"><sub>GPIO13</sub> <b>P2</b> 🟧</td><td align="center"><kbd>33</kbd></td><td align="center"><sub>34</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO19</sub></td><td align="center"><sub>35</sub></td><td align="center"><sub>36</sub></td><td><sub>GPIO16</sub></td></tr>
+  <tr><td align="right"><sub>GPIO26</sub></td><td align="center"><sub>37</sub></td><td align="center"><sub>38</sub></td><td><sub>GPIO20</sub></td></tr>
+  <tr><td align="right"><sub>GND</sub> <b>G</b> ⬛</td><td align="center"><kbd>39</kbd></td><td align="center"><sub>40</sub></td><td><sub>GPIO21</sub></td></tr>
+  <tr><th colspan="4" align="center">▼ USB 口与网口一端</th></tr>
+</table>
+
+> [!TIP]
+> **好记的规律：** 右侧通道三根挨在内排——**29 · 31 · 33** 依次是 **A2 · B2 · P2**；**P1** 在 B2 正对面的 **32**；**G** 是内排最后一针 **39**；左侧方向线 **A1 · B1** 在外排的 **16 · 18**。
+
+#### 插完之后
+
+1. 数一数，**正好 7 根**线；1、2、4、17 这几根电源针上没有线，两块板子上都不接其他针。
+2. 四轮架空，上电后运行 `tests/test_motor_channel1.py`——**左侧**应朝小车前进方向转 1 秒。
+3. 运行 `tests/test_motor_channel2.py`——**右侧**应朝小车前进方向转。
+4. 运行 `tests/test_all_motors.py`——四轮依次前进、停止、后退、停止。
+
+| 现象 | 最可能的原因 |
+|---|---|
+| 动的是另一侧 | Channel 1 与 Channel 2 的线整组插反 |
+| 侧别对，方向反 | 该通道的 `A`、`B` 两根线插反 |
+| 完全不动，也没有声音 | 39 号针的 `G` 松了，或电机供电回路断开——参见[保险丝座松动](notes/debugging/loose-fuse-holder.md) |
+
+仓库从未记录每根线的颜色，请按驱动板上印的标签对应，不要按颜色。排针图中未使用的针脚按树莓派标准 40 针布局标注。
 
 ### 运动真值表
 
