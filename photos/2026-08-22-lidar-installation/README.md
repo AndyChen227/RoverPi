@@ -8,14 +8,18 @@
 **之后：** 2026-09-04 已在此安装位置完成测距标定，见[标定日志](../../docs/devlog/2026-09-04-lidar-characterization.md)；障碍停车仍未验证。
 
 This milestone puts the LDROBOT STP-23L single-point time-of-flight rangefinder on
-the rover in its intended fixed, forward-facing position. The sensor sits at the
-front edge of the upper deck, while its CH9102F USB serial adapter connects to the
-Raspberry Pi on the upper deck. The adapter and cable routing still need permanent
+the rover in its intended fixed, forward-facing position. The sensor sits in a
+bracket at the front of the lower deck, below the upper deck, while its CH9102F USB
+serial adapter connects to the Raspberry Pi on the upper deck. The adapter and cable routing still need permanent
 retention and strain relief before driving tests.
 
 本次里程碑将 LDROBOT STP-23L 单点飞行时间测距模块装到小车上，并固定为朝向正前方。
-传感器位于上层平台车头边缘，CH9102F USB 转串口模块在上层与 Raspberry Pi 连接。
+传感器用支架固定在下层平台车头、上层平台下方，CH9102F USB 转串口模块在上层与 Raspberry Pi 连接。
 正式行驶测试前，转接模块与线束仍需进一步固定并做好拉力缓解。
+
+*(Corrected 2026-09-11: earlier versions of this document said "upper deck". The sensor has always been on the lower deck; the August 22 front photograph shows it there.)*
+
+*（2026-09-11 更正：本文档早先写的是"上层平台"。传感器一直装在下层平台，8 月 22 日的正面照片显示的就是下层。）*
 
 ## Photographs / 照片
 
@@ -36,12 +40,12 @@ protocol work; it avoids connecting the sensor directly to the Pi GPIO header.
 
 ![Front view of the fixed STP-23L mount](lidar-front-mount.jpg)
 
-The front view shows the sensor centered at the front edge of the upper deck and
-aimed straight ahead. This position supports a future forward obstacle stop, but
+The front view shows the sensor centered at the front of the lower deck, under the
+upper deck, and aimed straight ahead. This position supports a future forward obstacle stop, but
 a single fixed beam cannot see to either side and may pass over objects below its
 mounting height.
 
-正面图显示传感器位于上层平台车头边缘中部并朝向正前方。这个位置可支持后续的正前方
+正面图显示传感器位于下层平台车头中部、上层平台下方，并朝向正前方。这个位置可支持后续的正前方
 障碍停车，但固定单束激光无法观察左右两侧，也可能从低于安装高度的障碍物上方掠过。
 
 ### Side view and cable route / 侧面与线束走向

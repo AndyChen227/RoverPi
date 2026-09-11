@@ -2,6 +2,16 @@
 
 # 2026 年 8 月 22 日——将 STP-23L 安装到小车上
 
+> [!NOTE]
+> **Correction added 2026-09-11.** This log says the sensor was installed at the front
+> of the **upper** deck. It was installed at the front of the **lower** deck, below the
+> upper deck — which is what the front photograph shows. Only its CH9102F adapter is on
+> the upper deck. The original text below is left unchanged as the record of that day.
+>
+> **2026-09-11 补充更正。** 本日志写的是传感器装在**上层**平台车头。实际装在**下层**平台车头、
+> 上层平台下方，正面照片显示的就是这个位置；只有 CH9102F 转接模块在上层。下面的原文保持不变，
+> 作为当天的记录。
+
 ---
 
 ## English

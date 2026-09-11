@@ -58,4 +58,35 @@ Whichever axis the stick is pushed furthest along decides the command.
 统一死区为中心值 `128` 两侧各 35 计数。摇杆往哪个方向推得更多，就执行哪个方向的
 命令。
 
+## RPLIDAR C1 / RPLIDAR C1 设置
+
+Nothing here touches GPIO, so motor power can stay off. Run in the VS Code Remote-SSH
+terminal on the Pi (**View → Terminal**). Full reference and the next steps:
+[`rplidar-c1.md`](rplidar-c1.md).
+
+这里不碰 GPIO，电机电源可以保持关闭。在 VS Code Remote-SSH 窗口的 Pi 终端里运行（**View → Terminal**）。
+完整参考与后续步骤见 [`rplidar-c1.md`](rplidar-c1.md)。
+
+```bash
+lsusb                              # 10c4:ea60 Silicon Labs CP210x UART Bridge
+ls -l /dev/serial/by-id/           # ...CP2102N... -> ../../ttyUSB0
+groups                             # must include dialout
+
+# Official SDK, built once outside this repository
+cd ~ && git clone https://github.com/Slamtec/rplidar_sdk.git
+cd rplidar_sdk && make -j4
+
+# 5-second capture to a file; timeout sends the same signal as Ctrl+C
+timeout -s INT 5 ./output/Linux/Release/ultra_simple --channel --serial /dev/ttyUSB0 460800 > ~/c1_capture.txt
+head -n 7 ~/c1_capture.txt         # expect health status 0
+```
+
+- The C1 uses **460800 baud**. The STP-23L constants in `tests/rover_lidar.py`
+  (CH9102F, `/dev/ttyACM0`, 230400) do not apply. / C1 使用 **460800** 波特率，
+  `tests/rover_lidar.py` 里的 STP-23L 常量不适用。
+- Do not let scan output scroll in the terminal; redirect it to a file. /
+  不要让扫描输出在终端里刷屏，重定向到文件。
+- `/dev/ttyUSB0` is assigned dynamically, like `/dev/input/eventX`. /
+  `/dev/ttyUSB0` 和 `/dev/input/eventX` 一样是动态分配的。
+
 Always lift the wheels for the first run, confirm the current event path, keep the main power switch reachable, and use Ctrl+C only as a software stop—not as a substitute for a hardware power cutoff.

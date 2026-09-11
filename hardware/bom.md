@@ -23,13 +23,16 @@ carries.
 | 10 | Controller | 遥控器 | PS5 DualSense | 1 | Manual driving input over Bluetooth |
 | 11 | Control wiring | 控制线 | Pi header to driver Channel 1 and Channel 2 | 7 | PWM, direction, and signal reference |
 | 12 | Single-point lidar | 单点激光测距模块 | LDROBOT STP-23L, 0.07–7.5 m, 120 Hz, UART | 1 | Fixed forward ranging; obstacle-stop input after validation |
+| 13 | 360° scanning lidar | 360° 扫描激光雷达 | SLAMTEC RPLIDAR C1, serial version, 0.05–12 m, 10 Hz typical (vendor) | 1 | Full-plane ranging around the rover; role under evaluation |
+| 14 | Lidar raising plate | 雷达垫高板 | Black mounting plate on brass standoffs | 1 | Lifts the C1 scan plane above the upper deck |
+| 15 | USB serial adapter (C1) | USB 转串口模块（C1） | CP2102N, `10c4:ea60`, supplied with the C1 | 1 | Reads and powers the C1 from a Pi USB port at 460800 baud |
 
 The encoders in item 3 are physically present but not yet wired to the Pi.
 They belong to Phase 2 of the roadmap.
 
 第 3 项电机自带的编码器已经在车上，但尚未接到树莓派，属于路线图第 2 阶段。
 
-The STP-23L was installed at the front of the upper deck on 2026-08-22. Installation
+The STP-23L was installed at the front of the lower deck on 2026-08-22 (earlier versions of this file said upper deck; corrected 2026-09-11). Installation
 photographs are in [`photos/2026-08-22-lidar-installation/`](../photos/2026-08-22-lidar-installation/).
 Ranging from the mounted position was characterized on 2026-09-04: perpendicular
 accuracy within 3 mm at 160–300 mm, and a beam **≤ 2 mm wide at 300 mm**, which
@@ -38,12 +41,21 @@ The obstacle-stop behavior itself is still unverified — braking distance and t
 sensor-face-to-bumper offset remain unmeasured. See the
 [characterization log](../docs/devlog/2026-09-04-lidar-characterization.md).
 
-STP-23L 已于 2026-08-22 安装在上层平台车头。安装照片见
+STP-23L 已于 2026-08-22 安装在下层平台车头（本文件早先写作上层，2026-09-11 更正）。安装照片见
 [`photos/2026-08-22-lidar-installation/`](../photos/2026-08-22-lidar-installation/)。
 2026-09-04 已在安装位置完成测距标定：160–300 mm 垂直目标误差 3 mm 以内，光束在
 300 mm 处**宽度 ≤ 2 mm**，在 500 mm 刹车距离上只覆盖 230 mm 车宽的约 1.4%。
 障碍停车行为本身仍未验证——制动距离与探头面到车头的偏移量都还没有测量。详见
 [标定日志](../docs/devlog/2026-09-04-lidar-characterization.md)。
+
+The RPLIDAR C1 (items 13–15) was mounted on 2026-09-10 and brought up with motor
+power off on 2026-09-10/11: health 0, 0° toward the chassis front with clockwise-increasing
+angles, and ranging within about ±15 mm at two distances. Its cable and adapter still need
+retention before motion testing. See [`docs/rplidar-c1.md`](../docs/rplidar-c1.md).
+
+RPLIDAR C1（第 13–15 项）于 2026-09-10 安装，9 月 10–11 日在电机断电状态下完成调试：健康状态 0，
+0° 朝车头、角度顺时针增加，两个距离上测距误差约 ±15 mm 以内。行驶测试前，它的线缆和转接板仍需固定。
+详见 [`docs/rplidar-c1.md`](../docs/rplidar-c1.md)。
 
 ## Acquired interface, final retention pending / 已购接口，待最终固定
 
@@ -77,6 +89,6 @@ USB 协议已于 2026-08-21 在台面上解出，详见
 
 | Component | 元件 | Phase | Note |
 |---|---|---|---|
-| Servo for lidar sweep | 激光扫描舵机 | Phase 4 | Deliberately deferred until the fixed sensor shows where it falls short |
+| Servo for lidar sweep | 激光扫描舵机 | Phase 4 | Deliberately deferred until the fixed sensor shows where it falls short. Since 2026-09-10 an RPLIDAR C1 provides a full-plane scan; whether this item is dropped is undecided |
 | IMU | 惯性测量单元 | Phase 4 | Decide from the heading error measured in the Phase 3 square test |
 | Raspberry Pi camera | 树莓派摄像头 | Phase 5 | — |

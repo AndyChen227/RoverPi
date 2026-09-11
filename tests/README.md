@@ -31,6 +31,16 @@ All three are plain modules in `tests/`, not a `src/` package. Runtime code move
 into `src/` only after turning, controller discovery, and fail-safe behavior
 are stable enough to deserve a reusable control layer.
 
+`rover_lidar.py` is specific to the STP-23L: CH9102F adapter (`1A86:55D4`),
+`/dev/ttyACM0`, 230400 baud, 195-byte frames. **None of it applies to the RPLIDAR C1**
+(CP2102N `10c4:ea60`, `/dev/ttyUSB0`, 460800 baud, a different protocol). No C1 script
+exists in this directory yet; the C1 was brought up with the official SDK demo, as
+recorded in [`docs/rplidar-c1.md`](../docs/rplidar-c1.md).
+
+`rover_lidar.py` 只适用于 STP-23L。**它的任何内容都不适用于 RPLIDAR C1**（CP2102N、`/dev/ttyUSB0`、
+460800 波特率、不同的协议）。本目录目前还没有 C1 脚本；C1 调试使用的是官方 SDK 演示程序，见
+[`docs/rplidar-c1.md`](../docs/rplidar-c1.md)。
+
 `rover_lidar.py` deliberately contains **no** obstacle-judgment logic. That layer
 needs three numbers that do not exist yet — what a true no-echo returns, whether
 `confidence` ever leaves 100, and the braking distance at 30% PWM — and a

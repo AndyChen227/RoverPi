@@ -18,9 +18,10 @@
 [![Movement](https://img.shields.io/badge/FWD%20%7C%20REV%20%7C%20STOP-verified-22C55E?style=flat-square)](#project-status)
 [![Turning](https://img.shields.io/badge/spin%20turns-verified-22C55E?style=flat-square)](#verification-boundary)
 [![Controller](https://img.shields.io/badge/controller-PS5%20DualSense-2563EB?style=flat-square&logo=playstation&logoColor=white)](#dualsense-control)
+[![360 lidar](https://img.shields.io/badge/RPLIDAR%20C1-bring--up-F59E0B?style=flat-square)](docs/rplidar-c1.md)
 [![Hardware track](https://img.shields.io/badge/hardware%20track-RoverSpine-8B5CF6?style=flat-square)](https://github.com/AndyChen227/RoverSpine)
 
-### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-09-04-lidar-characterization.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md) · [RoverSpine](https://github.com/AndyChen227/RoverSpine)
+### [English](#english) · [中文](#chinese) · [Latest Devlog](docs/devlog/2026-09-10-11-rplidar-c1-bringup.md) · [C1 plan](docs/rplidar-c1.md) · [Tests](tests/README.md) · [Roadmap](docs/roadmap.md) · [RoverSpine](https://github.com/AndyChen227/RoverSpine)
 
 </div>
 
@@ -78,11 +79,13 @@ Forward, backward, stop, both spin turns, and stop-on-disconnect are physically 
 
 That characterization changed what the obstacle stop can honestly claim. The beam is **≤ 2 mm wide at 300 mm**, which at a plausible stopping distance inspects about **1.4% of the chassis width**. It will find a wall or a closed door every time; a chair leg two centimetres off the axis, a cable on the floor, or the edge of a half-open door will not appear at all. The characterization also showed that `confidence` and the zero-reading count never change, so neither can serve as the validity flag the driver layer was expected to use. The immediate mobile-base milestones are controller discovery and standalone operation; the immediate sensor milestones are braking distance and a fail-safe trigger built from a quantity the sensor actually varies.
 
+On September 10–11 a **SLAMTEC RPLIDAR C1** 360° scanning lidar was mounted at the front of the upper deck and brought up with motor power off: USB link and health verified, 0° measured to point at the chassis front with angles increasing clockwise, and ranging spot-checked within about ±15 mm at two distances. Its role in the obstacle stop, and the future of the STP-23L, are not yet decided. **The next session starts at [Step 1 of `docs/rplidar-c1.md`](docs/rplidar-c1.md#step-1).**
+
 <a id="project-status"></a>
 
 ## 📊 Project Status
 
-**Last updated: September 4, 2026**
+**Last updated: September 11, 2026**
 
 | Area | Status | What is true today |
 |---|:---:|---|
@@ -98,11 +101,15 @@ That characterization changed what the obstacle stop can honestly claim. The bea
 | Controller discovery | ⏳ Pending | Current tests still require the active `/dev/input/eventX` path |
 | Disconnect fail-safe | ✅ Verified | Controller powered off mid-drive **on the ground** at 30% PWM; all four wheels stopped immediately |
 | Ground driving | ✅ Verified | About 10 continuous minutes on an indoor wood floor at 30% PWM |
-| STP-23L lidar | ✅ Installed | Fixed at the front of the upper deck and connected over USB |
-| Lidar ranging | ✅ Characterized | Perpendicular accuracy within 3 mm at 160–300 mm from the mounted position (2026-09-04) |
-| Lidar beam width | ✅ Measured | **≤ 2 mm at 300 mm.** At a 500 mm stopping distance that is ≈1.4% of the 230 mm chassis width |
-| Lidar validity flags | ⚠️ Proven useless | `confidence` read 100 and `zero_pct` read 0 in every trial, including readings wrong by 200 mm. Neither can gate an obstacle stop |
-| Obstacle stop | ⏳ Pending | Braking distance, sensor-to-bumper offset, and the fail-safe trigger are all still unmeasured |
+| STP-23L lidar | ✅ Installed | Fixed at the front of the lower deck, facing forward (earlier versions of this README said upper deck; corrected 2026-09-11). Its USB adapter was **not connected** during the September 10–11 C1 session; its future role is undecided |
+| STP-23L ranging | ✅ Characterized | Perpendicular accuracy within 3 mm at 160–300 mm from the mounted position (2026-09-04) |
+| STP-23L beam width | ✅ Measured | **≤ 2 mm at 300 mm.** At a 500 mm stopping distance that is ≈1.4% of the 230 mm chassis width |
+| STP-23L validity flags | ⚠️ Proven useless | `confidence` read 100 and `zero_pct` read 0 in every trial, including readings wrong by 200 mm. Neither can gate an obstacle stop |
+| RPLIDAR C1 mount | ✅ Installed | Raised plate at the front; scan plane clears the upper deck. Plate rigidity and level not yet checked |
+| RPLIDAR C1 link | ✅ Verified | CP2102N USB serial at 460800 baud; firmware 1.02, hardware rev 18, health 0 |
+| RPLIDAR C1 angles | ✅ Measured | 0° toward the chassis front, clockwise-increasing. Not yet checked against the driven forward direction |
+| RPLIDAR C1 ranging | ⚠️ Spot-checked | Within ≈ ±15 mm at 325 and 665 mm; a proper multi-distance check is pending |
+| Obstacle stop | ⏳ Pending | Braking distance, sensor-to-bumper offset, the fail-safe trigger, and which sensor feeds it are all still open |
 | Encoder feedback | 🗓️ Planned | Wheel direction, RPM, distance, and odometry |
 | Autonomous navigation | 🔭 Future | Added after the mobile base is dependable |
 
@@ -120,13 +127,14 @@ flowchart LR
     H --> K["10-min ground drive<br/>✅"]
     K --> L["Forward lidar installed<br/>✅"]
     L --> M["Lidar characterized<br/>✅"]
-    M --> I["Controller discovery<br/>🔨 Next"]
+    M --> N["360° lidar bring-up<br/>✅"]
+    N --> I["Controller discovery<br/>🔨 Next"]
     I --> J["Standalone, no SSH<br/>⏳"]
 
     classDef done fill:#166534,color:#fff,stroke:#22c55e,stroke-width:2px;
     classDef next fill:#92400e,color:#fff,stroke:#f59e0b,stroke-width:2px;
     classDef pending fill:#1f2937,color:#fff,stroke:#64748b,stroke-width:2px;
-    class A,B,C,D,E,F,G,H,K,L,M done;
+    class A,B,C,D,E,F,G,H,K,L,M,N done;
     class I next;
     class J pending;
 ```
@@ -156,9 +164,11 @@ flowchart LR
         RIGHT["Right motor pair ▶"]
     end
 
-    subgraph SENSING["Forward Sensing"]
+    subgraph SENSING["Sensing"]
         LIDAR["STP-23L<br/>single-point lidar"]
         SERIAL["CH9102F<br/>USB serial adapter"]
+        C1["RPLIDAR C1<br/>360° scanning lidar"]
+        CP["CP2102N<br/>USB serial adapter"]
     end
 
     DS -->|"Bluetooth / evdev"| PI
@@ -169,7 +179,8 @@ flowchart LR
     DRIVER -->|"Channel 2"| RIGHT
     LEFT -. "Encoder A/B · future" .-> PI
     RIGHT -. "Encoder A/B · future" .-> PI
-    LIDAR --> SERIAL -->|"USB serial"| PI
+    LIDAR --> SERIAL -.->|"USB serial · not connected 09-10/11"| PI
+    C1 --> CP -->|"USB serial · 460800"| PI
 ```
 
 > [!CAUTION]
@@ -192,6 +203,8 @@ flowchart LR
 | Controller | PS5 DualSense | Manual driving input over Bluetooth |
 | Forward range sensor | LDROBOT STP-23L, 0.07–7.5 m, 120 Hz | Fixed single-beam ranging; obstacle-stop input after validation |
 | Lidar interface | CH9102F USB serial adapter | Reads the lidar without using Pi GPIO UART |
+| 360° scanning lidar | SLAMTEC RPLIDAR C1, 0.05–12 m, 10 Hz typical (vendor) | Full-plane ranging around the rover; role under evaluation |
+| C1 interface | CP2102N USB serial adapter, 460800 baud | Reads and powers the C1 from a Pi USB port |
 
 See the detailed [hardware notes](docs/hardware.md) and [bill of materials](hardware/bom.md).
 
@@ -297,7 +310,13 @@ Two shared modules hold everything that used to be copied into all seven tests:
   than free-spinning in the air;
 - **STP-23L perpendicular accuracy from the mounted position**: 300 mm read as 298 mm, 160 mm read
   as 163 mm, across twelve labeled captures at 10 Hz with zero dropped bytes;
-- **STP-23L beam width**: ≤ 2 mm at 300 mm by occlusion scan, a divergence of ≤ 0.4°.
+- **STP-23L beam width**: ≤ 2 mm at 300 mm by occlusion scan, a divergence of ≤ 0.4°;
+- **RPLIDAR C1 link and health**: detected as CP2102N `10c4:ea60` on `/dev/ttyUSB0`, no `sudo`
+  needed, health status 0 through the official SDK demo;
+- **RPLIDAR C1 angle convention**: a back-to-back capture with and without a book showed 0°
+  toward the chassis front; a book on the left appeared near 250°, so angles increase clockwise;
+- **RPLIDAR C1 ranging, spot check**: 325 mm and 665 mm perpendicular targets both read within
+  about ±15 mm.
 
 ### 🔦 Measured, and it constrains the design
 
@@ -319,7 +338,8 @@ which removes the mechanism the obstacle stop was originally expected to use.
 - automatic DualSense device discovery;
 - stale-input timeout (a held stick emits no events, so this needs its own test);
 - analog tank mixing for smooth turns;
-- production startup and no-SSH standalone operation.
+- production startup and no-SSH standalone operation;
+- any RPLIDAR C1 reader of our own — all C1 data so far came from the SDK demo `ultra_simple`.
 
 ### ⚠️ Observed but not yet measured
 
@@ -344,7 +364,10 @@ RoverPi/
 │   ├── devlog/                       # Bilingual milestone logs
 │   ├── hardware.md                   # Physical layout and power domains
 │   ├── wiring.md                     # Verified GPIO and polarity map
-│   ├── setup.md                      # Pi and DualSense setup
+│   ├── setup.md                      # Pi, DualSense, and C1 setup
+│   ├── lidar-protocol.md             # STP-23L frame format
+│   ├── lidar-characterization.md     # STP-23L trial plan
+│   ├── rplidar-c1.md                 # C1 facts and the step-by-step plan
 │   └── roadmap.md                    # Detailed phase checklist
 ├── hardware/
 │   └── bom.md                        # Bill of materials
@@ -428,6 +451,20 @@ else in this README.
 
 ## 📓 Latest Development Log
 
+### September 10–11, 2026 — A 360° lidar on the rover
+
+A SLAMTEC RPLIDAR C1 was mounted on a raised plate at the front and brought up with
+motor power off. The official SDK built on the Pi, the unit reported health 0, and a
+back-to-back capture with and without a book placed 0° at the chassis front, with
+angles increasing clockwise. Two perpendicular targets read within about ±15 mm.
+
+The session also withdrew one of its own readings: returns seen in two captures in a
+row were called a fixed object, then vanished in the third. And the purchase itself
+came before the fixed-beam obstacle stop had worked on the ground, which the roadmap
+had set as the condition for any sweep decision — recorded, not reconciled.
+
+➡️ **[Read the full bilingual bring-up log](docs/devlog/2026-09-10-11-rplidar-c1-bringup.md)** · [C1 facts and step-by-step plan](docs/rplidar-c1.md) · [the withdrawn reading](notes/debugging/c1-baseline-drifted-between-captures.md) · [mount photos](photos/2026-09-11-rplidar-c1-mount/)
+
 ### September 4, 2026 — What the mounted lidar can and cannot see
 
 Twelve labeled captures from the installed position. Short-range accuracy is good
@@ -444,21 +481,14 @@ aim-point uncertainty, not from the module.
 
 ➡️ **[Read the full bilingual characterization log](docs/devlog/2026-09-04-lidar-characterization.md)** · [the retracted conclusion, written up](notes/debugging/tilt-error-was-aim-point-error.md) · [trial plan and method](docs/lidar-characterization.md)
 
-### August 22, 2026 — STP-23L installed on the rover
-
-The STP-23L is now fixed at the front of the upper deck and points in the rover's
-forward direction. Its harness runs to the CH9102F USB serial adapter on the upper
-deck, using the same USB path that produced trustworthy bench data on August 21.
-Three photographs record the upper-deck interface, the front mount, and the cable route.
-
-This is a mechanical milestone, not a sensing claim. The adapter and loose cables
-must be secured before motion testing, and mounted-position accuracy, invalid-return
-behavior, sensor geometry, braking distance, and the obstacle-stop layer remain unverified.
-
-➡️ **[Read the full bilingual installation log](docs/devlog/2026-08-22-lidar-installation.md)** · [view installation photos](photos/2026-08-22-lidar-installation/) · [protocol decoding, August 21](docs/devlog/2026-08-21-stp23l-protocol-decoding.md) · [sensor planning, August 18](docs/devlog/2026-08-18-sensor-planning.md)
-
 ## 🚀 Next Actions
 
+**Next session:** continue the RPLIDAR C1 plan at [Step 1 of `docs/rplidar-c1.md`](docs/rplidar-c1.md#step-1) —
+mechanical checks, geometry, forward-direction check, a proper ranging test, power margin,
+port discovery, then a reader of our own. The list below is the wider Phase 1 backlog.
+
+0. 📡 Decide the roles of the RPLIDAR C1 and the STP-23L in the obstacle stop
+   (see [§5 of the C1 plan](docs/rplidar-c1.md#open-decisions)).
 1. 🔧 Secure the CH9102F adapter and loose lidar cables clear of the wheels, then measure
    sensor height and the sensor-face-to-bumper offset.
 2. 🔎 Discover the DualSense by identity instead of fixed `eventX`.
@@ -528,9 +558,11 @@ Raspberry Pi 5
 
 这轮标定改变了障碍停车能够如实宣称的内容。光束在 300 mm 处**宽度不超过 2 mm**，在一个合理的刹车距离上只检查**约 1.4% 的车宽**。它每次都能发现墙和关着的门；偏离光轴两厘米的椅子腿、地上的电线、半开门的边缘则完全不会出现。标定同时证明 `confidence` 和零值计数从不变化，因此都无法充当驱动层原本预期使用的有效性标志。移动底盘的下一项里程碑是手柄自动发现和无 SSH 独立运行；传感器的下一项里程碑是制动距离，以及用一个传感器真正会变化的量来构造失效保护。
 
+9 月 10–11 日，一台**思岚 RPLIDAR C1** 360° 扫描激光雷达装到了上层平台车头，并在电机断电状态下完成调试：USB 连接与健康状态已验证；实测 0° 朝车头、角度顺时针增加；两个距离上的测距抽查误差约 ±15 mm 以内。它在障碍停车中的角色、以及 STP-23L 以后怎么处理，都还没有决定。**下次从 [`docs/rplidar-c1.md` 第 1 步](docs/rplidar-c1.md#step-1)开始。**
+
 ## 📊 项目状态
 
-**最后更新：2026 年 9 月 4 日**
+**最后更新：2026 年 9 月 11 日**
 
 | 部分 | 状态 | 当前真实情况 |
 |---|:---:|---|
@@ -546,11 +578,15 @@ Raspberry Pi 5
 | 手柄自动发现 | ⏳ 待完成 | 当前仍需填写本次连接的 `/dev/input/eventX` |
 | 断线安全停车 | ✅ 已验证 | **地面** 30% PWM 行驶中关闭手柄电源，四轮立即停止 |
 | 地面行驶 | ✅ 已验证 | 室内木地板，30% PWM，连续约 10 分钟 |
-| STP-23L 激光 | ✅ 已安装 | 固定在上层平台车头并通过 USB 接入 |
-| 激光测距精度 | ✅ 已标定 | 安装位置下，160–300 mm 垂直目标误差在 3 mm 以内（2026-09-04） |
-| 激光光束宽度 | ✅ 已测量 | **300 mm 处 ≤ 2 mm。** 在 500 mm 刹车距离上约占 230 mm 车宽的 1.4% |
-| 激光有效性字段 | ⚠️ 已证明无用 | 所有试验中 `confidence` 恒为 100、零值恒为 0，包括错了 200 mm 的读数。两者都不能作为障碍停车的判据 |
-| 障碍停车 | ⏳ 待完成 | 制动距离、探头到车头偏移、失效保护触发条件均未测量 |
+| STP-23L 激光 | ✅ 已安装 | 固定在下层平台车头，朝前（本 README 早先写作上层，2026-09-11 更正）。9 月 10–11 日调试 C1 期间其 USB 转接板**未接入**；以后的角色未定 |
+| STP-23L 测距精度 | ✅ 已标定 | 安装位置下，160–300 mm 垂直目标误差在 3 mm 以内（2026-09-04） |
+| STP-23L 光束宽度 | ✅ 已测量 | **300 mm 处 ≤ 2 mm。** 在 500 mm 刹车距离上约占 230 mm 车宽的 1.4% |
+| STP-23L 有效性字段 | ⚠️ 已证明无用 | 所有试验中 `confidence` 恒为 100、零值恒为 0，包括错了 200 mm 的读数。两者都不能作为障碍停车的判据 |
+| RPLIDAR C1 安装 | ✅ 已安装 | 车头垫高板；扫描面高于上层部件。垫高板刚度与水平未检查 |
+| RPLIDAR C1 连接 | ✅ 已验证 | CP2102N USB 串口，460800 波特率；固件 1.02、硬件版本 18、健康状态 0 |
+| RPLIDAR C1 角度 | ✅ 已测量 | 0° 朝车头，顺时针增加。尚未与实际前进方向核对 |
+| RPLIDAR C1 测距 | ⚠️ 已抽查 | 325 与 665 mm 处误差约 ±15 mm 以内；正式的多距离检查待做 |
+| 障碍停车 | ⏳ 待完成 | 制动距离、探头到车头偏移、失效保护触发条件、以及用哪个传感器，均未确定 |
 | 编码器反馈 | 🗓️ 已规划 | 测量方向、转速、距离与里程 |
 | 自主导航 | 🔭 未来阶段 | 移动底盘可靠后再加入 |
 
@@ -568,13 +604,14 @@ flowchart LR
     H --> K["10 分钟地面行驶<br/>✅"]
     K --> L["前向激光已安装<br/>✅"]
     L --> M["激光完成标定<br/>✅"]
-    M --> I["手柄自动发现<br/>🔨 下一步"]
+    M --> N["360° 雷达调试<br/>✅"]
+    N --> I["手柄自动发现<br/>🔨 下一步"]
     I --> J["无 SSH 独立运行<br/>⏳"]
 
     classDef done fill:#166534,color:#fff,stroke:#22c55e,stroke-width:2px;
     classDef next fill:#92400e,color:#fff,stroke:#f59e0b,stroke-width:2px;
     classDef pending fill:#1f2937,color:#fff,stroke:#64748b,stroke-width:2px;
-    class A,B,C,D,E,F,G,H,K,L,M done;
+    class A,B,C,D,E,F,G,H,K,L,M,N done;
     class I next;
     class J pending;
 ```
@@ -604,9 +641,11 @@ flowchart LR
         RIGHT["右侧两个电机 ▶"]
     end
 
-    subgraph SENSING["前向感知"]
+    subgraph SENSING["感知"]
         LIDAR["STP-23L<br/>单点激光"]
         SERIAL["CH9102F<br/>USB 转串口"]
+        C1["RPLIDAR C1<br/>360° 扫描激光雷达"]
+        CP["CP2102N<br/>USB 转串口"]
     end
 
     DS -->|"蓝牙 / evdev"| PI
@@ -617,7 +656,8 @@ flowchart LR
     DRIVER -->|"Channel 2"| RIGHT
     LEFT -. "编码器 A/B · 未来" .-> PI
     RIGHT -. "编码器 A/B · 未来" .-> PI
-    LIDAR --> SERIAL -->|"USB 串口"| PI
+    LIDAR --> SERIAL -.->|"USB 串口 · 09-10/11 未接入"| PI
+    C1 --> CP -->|"USB 串口 · 460800"| PI
 ```
 
 > [!CAUTION]
@@ -640,6 +680,8 @@ flowchart LR
 | 遥控器 | PS5 DualSense | 通过蓝牙提供手动驾驶输入 |
 | 前向测距 | LDROBOT STP-23L，0.07–7.5 m，120 Hz | 固定单束测距；验证后作为障碍停车输入 |
 | 激光接口 | CH9102F USB 转串口模块 | 不占用树莓派 GPIO UART 读取激光数据 |
+| 360° 扫描激光雷达 | 思岚 RPLIDAR C1，0.05–12 m，典型 10 Hz（厂商数据） | 车身周围整个平面的测距；角色评估中 |
+| C1 接口 | CP2102N USB 转串口模块，460800 波特率 | 通过树莓派 USB 口读取并供电 |
 
 详细资料请查看[硬件说明](docs/hardware.md)和[物料清单](hardware/bom.md)。
 
@@ -734,7 +776,12 @@ Linux 会动态分配 `/dev/input/eventX`。`event11` 只在某一次实测连�
 - **地面状态下的断线安全停车**：小车承载自身重量行进中断线，而非架空空转；
 - **安装位置下的 STP-23L 垂直测距精度**：300 mm 读到 298 mm，160 mm 读到 163 mm，
   共 12 次带标注采集，帧率 10 Hz，丢弃字节为 0；
-- **STP-23L 光束宽度**：遮挡扫描测得 300 mm 处 ≤ 2 mm，发散角 ≤ 0.4°。
+- **STP-23L 光束宽度**：遮挡扫描测得 300 mm 处 ≤ 2 mm，发散角 ≤ 0.4°；
+- **RPLIDAR C1 连接与健康状态**：识别为 CP2102N `10c4:ea60`，设备 `/dev/ttyUSB0`，无需 `sudo`，
+  官方 SDK 演示程序报告健康状态 0；
+- **RPLIDAR C1 角度约定**：放书与不放书紧挨着采集，显示 0° 朝车头；书放左侧时出现在约 250°，
+  所以角度顺时针增加；
+- **RPLIDAR C1 测距抽查**：325 mm 与 665 mm 两个垂直目标，误差都在约 ±15 mm 以内。
 
 ### 🔦 已测量，并且限制了设计
 
@@ -754,7 +801,8 @@ Linux 会动态分配 `/dev/input/eventX`。`event11` 只在某一次实测连�
 - 自动发现 DualSense 主输入设备；
 - 输入超时停车（摇杆保持不动时手柄不发事件，需要单独实测确认）；
 - 模拟差速混合与平滑转向；
-- 正式开机启动和无 SSH 独立运行。
+- 正式开机启动和无 SSH 独立运行；
+- 自己写的 RPLIDAR C1 读取程序——目前所有 C1 数据都来自 SDK 演示程序 `ultra_simple`。
 
 ### ⚠️ 观察到但尚未测量
 
@@ -778,7 +826,10 @@ RoverPi/
 │   ├── devlog/                       # 中英双语阶段日志
 │   ├── hardware.md                   # 物理布局和供电区域
 │   ├── wiring.md                     # 已验证 GPIO 与极性
-│   ├── setup.md                      # 树莓派和手柄设置
+│   ├── setup.md                      # 树莓派、手柄与 C1 设置
+│   ├── lidar-protocol.md             # STP-23L 帧格式
+│   ├── lidar-characterization.md     # STP-23L 试验计划
+│   ├── rplidar-c1.md                 # C1 已确认事实与分步计划
 │   └── roadmap.md                    # 详细阶段清单
 ├── hardware/
 │   └── bom.md                        # 物料清单
@@ -855,6 +906,17 @@ flowchart LR
 
 ## 📓 最新开发日志
 
+### 2026 年 9 月 10–11 日——车上有了 360° 激光雷达
+
+一台思岚 RPLIDAR C1 装到了车头的垫高板上，并在电机断电状态下完成调试。官方 SDK 在 Pi 上编译通过，
+设备报告健康状态 0；放书与不放书紧挨着采集，确定 0° 朝车头、角度顺时针增加。两个垂直目标的读数误差
+约 ±15 mm 以内。
+
+本次也撤回了自己的一个判断：连续两次采集都出现的回波被当成固定物体，第三次却消失了。另外，这次购买
+发生在固定单束障碍停车于地面跑通之前，而路线图原本把它设为做任何扫描决定的前提——如实记录，不做抹平。
+
+➡️ **[阅读完整中英双语调试日志](docs/devlog/2026-09-10-11-rplidar-c1-bringup.md)** · [C1 事实与分步计划](docs/rplidar-c1.md) · [被撤回的判断](notes/debugging/c1-baseline-drifted-between-captures.md) · [安装照片](photos/2026-09-11-rplidar-c1-mount/)
+
 ### 2026 年 9 月 4 日——安装后的激光能看见什么、看不见什么
 
 在安装位置完成 12 次带标注采集。近距精度良好（300 mm 读到 298 mm），这把台面测试中
@@ -868,19 +930,12 @@ flowchart LR
 
 ➡️ **[阅读完整中英双语标定日志](docs/devlog/2026-09-04-lidar-characterization.md)** · [被撤回结论的完整记录](notes/debugging/tilt-error-was-aim-point-error.md) · [试验计划与方法](docs/lidar-characterization.md)
 
-### 2026 年 8 月 22 日——STP-23L 安装到小车
-
-STP-23L 现已固定在上层平台车头并朝向小车正前方。传感器线束连接上层平台的 CH9102F
-USB 转串口模块，沿用 8 月 21 日台面测试取得可信数据的 USB 接入方式。三张照片分别记录了
-上层接口、车头安装位置与线束走向。
-
-这是一项机械安装里程碑，不是传感功能验证。行驶测试前必须固定转接模块和松散线束；安装
-位置下的精度、无效返回行为、传感器几何尺寸、制动距离与障碍停车逻辑仍未验证。
-
-➡️ **[阅读完整中英双语安装日志](docs/devlog/2026-08-22-lidar-installation.md)** · [查看安装照片](photos/2026-08-22-lidar-installation/) · [8 月 21 日协议解码](docs/devlog/2026-08-21-stp23l-protocol-decoding.md) · [8 月 18 日激光规划](docs/devlog/2026-08-18-sensor-planning.md)
-
 ## 🚀 接下来要做什么
 
+**下次调试：** 从 [`docs/rplidar-c1.md` 第 1 步](docs/rplidar-c1.md#step-1)继续 RPLIDAR C1 计划——
+机械检查、几何尺寸、前进方向核对、正式测距、供电余量、端口发现，然后写自己的读取程序。下面是第 1 阶段更大范围的待办。
+
+0. 📡 决定 RPLIDAR C1 与 STP-23L 在障碍停车中各自的角色（见 [C1 计划第 5 节](docs/rplidar-c1.md#open-decisions)）。
 1. 🔧 把 CH9102F 转接模块与松散激光线束固定好并远离车轮，再测量传感器高度和探头面到车头的偏移量。
 2. 🔎 根据设备身份自动寻找 DualSense，不再写死 `eventX`。
 3. 📡 完成 STP-23L 剩余标定：真正的无回波条件、深色目标量程上限、以及在第二个距离上

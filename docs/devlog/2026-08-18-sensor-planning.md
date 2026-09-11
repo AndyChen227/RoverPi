@@ -122,7 +122,8 @@ anticipation.
 
 ### Mounting
 
-Front center of the upper deck, level and pointing forward. Two consequences follow
+Front center of the upper deck, level and pointing forward. *(Note added 2026-09-11:
+this was the plan. The sensor was actually installed at the front of the lower deck.)* Two consequences follow
 from that position and both need numbers before any threshold is set:
 
 - The sensor face sits behind the front of the chassis. The reading is the distance
@@ -236,7 +237,7 @@ LDROBOT(乐动)STP-23L 单点飞行时间测距模块,由轮趣科技 WHEELTEC �
 
 ### 安装
 
-上层平台车头正中,水平朝前。这个位置带来两个后果,都必须在设定任何阈值之前拿到数字:
+上层平台车头正中,水平朝前。*（2026-09-11 补注：这是当时的计划，实际安装在下层平台车头。）*这个位置带来两个后果,都必须在设定任何阈值之前拿到数字:
 
 - 探头面在底盘最前端的后方。读数是**探头**到障碍的距离,不是**车头**到障碍的距离。这个偏移
   必须量出来减掉。

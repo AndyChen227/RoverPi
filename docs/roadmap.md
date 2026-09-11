@@ -67,6 +67,26 @@ Stage 5 增加第 3 阶段需要的单轮电流采样。
 - [ ] Run independently after SSH disconnect and at planned startup.
 - [ ] Define and verify safe startup, shutdown, and emergency-stop procedures.
 
+### RPLIDAR C1 bring-up / RPLIDAR C1 调试
+
+A 360° scanning lidar was added on 2026-09-10. Its step-by-step plan, with a
+done-condition for every step, lives in [`rplidar-c1.md` §6](rplidar-c1.md#step-1);
+this list mirrors it. / 2026-09-10 加装 360° 扫描激光雷达。带完成条件的分步计划见
+[`rplidar-c1.md` 第 6 节](rplidar-c1.md#step-1)，这里只做对应。
+
+- [x] Mount the C1 at the front of the upper deck with the scan plane above every upper-deck component. *(2026-09-10; [photos](../photos/2026-09-11-rplidar-c1-mount/).)*
+- [x] Verify the USB link, permissions, and health through the official SDK. *(2026-09-10/11: CP2102N `10c4:ea60`, `/dev/ttyUSB0`, 460800 baud, firmware 1.02, hardware rev 18, health 0.)*
+- [x] Measure the angle convention. *(2026-09-11: 0° toward the chassis front, angles increase clockwise. See the [devlog](devlog/2026-09-10-11-rplidar-c1-bringup.md).)*
+- [~] Check ranging against a tape. *(2026-09-11: within ≈ ±15 mm at 325 and 665 mm; too few points to separate offset from scale.)*
+- [ ] Step 1 — Check plate rigidity and level; remove the loose lower-deck screw; secure the C1 cable and adapter.
+- [ ] Step 2 — Measure the C1 offsets to the chassis front and centreline, and the scan-plane height.
+- [ ] Step 3 — Confirm that 0° is the direction the rover drives when commanded forward.
+- [ ] Step 4 — Ranging at three or more distances, three captures each, reported as medians.
+- [ ] Step 5 — Check `vcgencmd get_throttled` during a long scan on power-bank supply.
+- [ ] Step 6 — Find the C1 adapter by USB VID/PID instead of a fixed `/dev/ttyUSB0`.
+- [ ] Step 7 — Write a reader from the Slamtec protocol document, without the SDK, and match it against `ultra_simple`.
+- [ ] Step 8 — Report the front-sector minimum per revolution and detect stale data, still with no motor output.
+
 ### Obstacle stop / 障碍停车
 
 The STP-23L single-point lidar enters here rather than in Phase 4 because an
@@ -80,13 +100,14 @@ operator still drives. The autonomous behaviors stay in Phase 4.
 - [x] Read the STP-23L over USB serial and determine the baud rate empirically. *(2026-08-21: 230400 baud; 195-byte frames decoded into 12 time samples.)*
 - [~] Characterize it from the mounted position with no motors running. *(2026-09-04: twelve captures. Short-range accuracy confirmed and the questionable 300 mm result resolved as a bad reference measurement; `confidence` and `zero_pct` proven useless as validity flags; beam width measured at ≤2 mm. True no-echo, the dark-target range limit, and the checksum remain open. See the [devlog](devlog/2026-09-04-lidar-characterization.md).)*
 - [ ] Measure the beam alignment: repeat the occlusion scan at a second distance and compare centres against the chassis centreline. A beam aimed 2° off inspects a point 35 mm to the side at 1 m.
-- [x] Install the STP-23L in a fixed, forward-facing position at the front of the upper deck. *(2026-08-22; [photographs](../photos/2026-08-22-lidar-installation/). The USB adapter and loose cable route still need final retention before motion testing.)*
+- [x] Install the STP-23L in a fixed, forward-facing position at the front of the lower deck. *(Earlier versions said upper deck; corrected 2026-09-11.)* *(2026-08-22; [photographs](../photos/2026-08-22-lidar-installation/). The USB adapter and loose cable route still need final retention before motion testing.)*
 - [ ] Measure the offset between the sensor face and the front of the chassis, so a reading can be converted to bumper distance.
 - [ ] Measure braking distance at 30% PWM on a wood floor, and set the stop threshold from that measurement rather than from a guess.
 - [ ] Add an obstacle stop that vetoes a forward command while the operator retains control.
 - [ ] ~~Verify that a low-confidence reading and an absent reading both behave as *close*, never as *clear*.~~ **Superseded 2026-09-04:** `confidence` never leaves 100 and `zero_pct` never leaves 0, so neither can trigger anything. The fail-safe has to key off something the sensor actually varies — inter-frame spread is the only candidate observed so far. / **2026-09-04 作废**：置信度恒为 100、零值恒为 0，无法触发任何逻辑。失效保护必须建立在传感器真正会变化的量上，目前唯一的候选是帧间抖动。
 - [ ] Define the fail-safe trigger from measured quantities, and verify that a stale reading, a wildly jittering reading, and a plausible-but-wrong reading all behave as *close*, never as *clear*.
 - [ ] Verify the obstacle stop on the ground.
+- [ ] Decide which sensor feeds the obstacle stop now that an RPLIDAR C1 is on the rover, and what happens to the STP-23L. *(Open since 2026-09-11. The C1 covers a full plane rather than a 2 mm needle, but its offsets, sector choice, and stale-data behavior are not yet characterized. See [`rplidar-c1.md` §5](rplidar-c1.md#open-decisions).)* / 车上已有 RPLIDAR C1，决定障碍停车用哪个传感器、STP-23L 如何处理。*（2026-09-11 起待定。C1 覆盖整个平面而不是 2 mm 的针，但其偏移、扇区选择与数据中断行为尚未标定。）*
 - [ ] **Document the coverage honestly in the README before the behavior ships.** The beam inspects ≈1.4% of the chassis width at 500 mm. The behavior is *stops for walls directly ahead*, not *obstacle detection*, and the dangerous failure is believing otherwise. / **在功能发布前，把覆盖范围如实写进 README。** 光束在 500 mm 处只覆盖车宽的约 1.4%。这个功能是"对正前方墙面停车"，不是"障碍探测"，危险的失效是以为它是后者。
 
 **Milestone exit:** the rover reliably drives forward, backward, left, and right; stops on command, on input failure, and before an obstacle directly ahead; and runs without an active SSH session. Driving in all four directions is done, on the ground and not only with the wheels lifted; the remaining work is controller independence, startup behavior, and the obstacle stop.
@@ -119,7 +140,8 @@ This phase gates the trajectory plot. Nothing downstream of it can report positi
 - [ ] Select any further distance sensors and an IMU based on measured needs.
 - [ ] Integrate and validate one sensor at a time.
 - [ ] Reactive escape: after an obstacle stop, back off, turn a fixed amount, and re-measure.
-- [ ] Decide whether to mount the lidar on a servo. A fixed single beam cannot distinguish left from right; a sweep is what turns "something is ahead" into "go this way." *(The deferral condition — "until the fixed sensor has demonstrated where it falls short" — was met on 2026-09-04: the beam is ≤2 mm wide at 300 mm and inspects ≈1.4% of the chassis width at a plausible stopping distance. It finds walls and closed doors; chair legs, floor cables and door edges are invisible to it. The decision is now informed, but stays deferred until the fixed-beam obstacle stop works on the ground, because a sweep reuses the same braking logic and adds scan-rate-versus-speed problems on top of it.)*
+- [x] Acquire a 360° scanning lidar: SLAMTEC RPLIDAR C1, serial version with a CP2102N USB adapter. *(Mounted 2026-09-10, brought up 2026-09-10/11. Bought before the fixed-beam obstacle stop had worked on the ground — the condition the servo item below had set for any sweep decision. Recorded rather than reconciled.)*
+- [ ] Decide whether to mount the lidar on a servo. A fixed single beam cannot distinguish left from right; a sweep is what turns "something is ahead" into "go this way." *(The deferral condition — "until the fixed sensor has demonstrated where it falls short" — was met on 2026-09-04: the beam is ≤2 mm wide at 300 mm and inspects ≈1.4% of the chassis width at a plausible stopping distance. It finds walls and closed doors; chair legs, floor cables and door edges are invisible to it. The decision is now informed, but stays deferred until the fixed-beam obstacle stop works on the ground, because a sweep reuses the same braking logic and adds scan-rate-versus-speed problems on top of it.)* *(2026-09-11: an RPLIDAR C1 now provides a full-plane scan; whether this item is dropped has not been decided.)*
 - [ ] Decide whether an IMU is needed, based on the heading error measured in the Phase 3 square test.
 
 ## Phase 5 — Computer vision / 计算机视觉
@@ -144,5 +166,9 @@ This phase gates the trajectory plot. Nothing downstream of it can report positi
 2026-08-18 购入单点激光测距模块；8 月 21 日完成 USB 串口协议台面解码；8 月 22 日完成车头固定朝前安装。
 安装只证明硬件位置，不代表安装后测距或障碍停车已经验证。它的第一个功能（障碍停车）归入第 1 阶段，
 因为那是安全行为而非自主能力；真正的自主避障留在第 4 阶段。轨迹图依赖编码器，不依赖激光。
+
+2026-09-10 加装思岚 RPLIDAR C1 360° 扫描激光雷达，9 月 10–11 日在电机断电状态下完成连接、角度约定与测距抽查。
+它的购买早于固定单束障碍停车在地面跑通，这一点如实记录。它在障碍停车中的角色、STP-23L 的去留、舵机扫描项是否取消，
+都还没有决定。下一次调试从 [`rplidar-c1.md`](rplidar-c1.md#step-1) 的第 1 步开始。
 
 2026-08-16 的安全改动当天已在实车上全部验证，因此计入已完成项。当天的完整手柄驾驶测试是在地面上完成的（室内木地板，30% PWM，连续约 10 分钟），因此"地面行驶"也计入已完成项。
