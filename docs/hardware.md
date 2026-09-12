@@ -15,13 +15,17 @@ RoverPi uses a two-level aluminum 4WD chassis.
 - **Front of upper deck, raised:** SLAMTEC RPLIDAR C1 360° scanning lidar, screwed to a
   black plate on brass standoffs that overhangs the chassis front. Its CP2102N USB adapter
   sits near the Pi. Plate rigidity and level have not been checked.
-- **Between decks:** verified PWM/direction wiring between the Pi and both driver channels.
+- **Between decks:** ten dupont wires between the Pi header and the driver's 2 × 5
+  control header — per channel a 3.3 V logic supply, PWM, two direction lines, and a
+  ground. The six signal lines are the map verified on August 10, 2026; the supply and
+  ground lines went unrecorded until 2026-09-12. Full map:
+  [`wiring.md`](wiring.md).
 
 RoverPi 使用双层铝合金四驱底盘。下层放置四个电机、电机电池、保险丝、总开关和双路驱动板；
 上层放置 Raspberry Pi 5、独立 USB 充电宝与激光测距仪的 CH9102F USB 转串口模块；STP-23L
 用支架固定在下层平台车头、上层平台下方，朝向正前方，线束向上连到上层的转接模块（本文件早先写作
 "上层平台车头"，2026-09-11 更正）。正式行驶测试前，转接模块与松散线束仍需可靠固定并做好
-拉力缓解。上下层之间连接两路已验证的电机控制信号线。
+拉力缓解。上下层之间用 10 根杜邦线连接树莓派排针与驱动板 2 × 5 控制接口：每个通道一根 3.3 V 逻辑供电、一根 PWM、两根方向线和一根地。其中 6 根信号线是 2026 年 8 月 10 日验证过的映射，供电与地线直到 2026-09-12 才补进记录，完整映射见 [`wiring.md`](wiring.md)。
 上层车头另有铜柱垫高的黑色板，上面用螺丝固定思岚 RPLIDAR C1 360° 扫描激光雷达，板子伸出车头之外；
 它的 CP2102N USB 转接板在树莓派附近。垫高板的刚度与水平尚未检查。
 

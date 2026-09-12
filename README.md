@@ -221,24 +221,31 @@ All GPIO references use **BCM numbering**.
 
 <a id="pi-driver-wiring"></a>
 
-### 🔌 Pi-to-Driver Wiring — Seven Dupont Wires
+### 🔌 Pi-to-Driver Wiring — Ten Dupont Wires
 
-If the control wires ever come out, this is how they go back. It is the map physically verified on August 10, 2026, and the one [`tests/rover_pins.py`](tests/rover_pins.py) drives.
+If the control wires ever come out, this is how they go back. The driver's control header is **2 × 5 and every pin is used**: each row carries one channel's `V`, `P`, `A`, `B` and `G`.
 
 > [!CAUTION]
-> **Power everything off before touching the header:** main motor switch off (or the LiPo unplugged), and the Raspberry Pi shut down and unplugged. A dupont wire that slips onto a 5 V pin while powered can destroy the Pi.
+> **Power everything off before touching the header:** main motor switch off (or the LiPo unplugged), and the Raspberry Pi shut down and unplugged. `V` is the **3.3 V** supply for the driver's isolated control side and goes to pins 1 and 17 — **never** to the 5 V pins 2 and 4.
 
 <table>
   <tr>
-    <th align="center">Channel</th>
-    <th align="center">Driver label</th>
+    <th align="center">Driver row</th>
+    <th align="center">Label</th>
     <th align="left">Signal</th>
     <th align="center">Pi physical pin</th>
-    <th align="center">BCM</th>
+    <th align="center">BCM / rail</th>
     <th align="center">Header row</th>
   </tr>
   <tr>
-    <td rowspan="3" align="center">🟦<br><b>Channel 1</b><br><sub>left motors</sub></td>
+    <td rowspan="5" align="center">🟦<br><b>Lower row</b><br><sub>Channel 1<br>left motors</sub></td>
+    <td align="center"><code>V</code></td>
+    <td>Logic supply</td>
+    <td align="center"><kbd>17</kbd></td>
+    <td align="center">3.3 V</td>
+    <td align="center">inner</td>
+  </tr>
+  <tr>
     <td align="center"><code>P1</code></td>
     <td>Speed · PWM</td>
     <td align="center"><kbd>32</kbd></td>
@@ -260,7 +267,21 @@ If the control wires ever come out, this is how they go back. It is the map phys
     <td align="center">outer</td>
   </tr>
   <tr>
-    <td rowspan="3" align="center">🟧<br><b>Channel 2</b><br><sub>right motors</sub></td>
+    <td align="center"><code>G</code></td>
+    <td>Signal reference</td>
+    <td align="center"><kbd>34</kbd></td>
+    <td align="center">GND</td>
+    <td align="center">outer</td>
+  </tr>
+  <tr>
+    <td rowspan="5" align="center">🟧<br><b>Upper row</b><br><sub>Channel 2<br>right motors</sub></td>
+    <td align="center"><code>V</code></td>
+    <td>Logic supply</td>
+    <td align="center"><kbd>1</kbd></td>
+    <td align="center">3.3 V</td>
+    <td align="center">inner</td>
+  </tr>
+  <tr>
     <td align="center"><code>P2</code></td>
     <td>Speed · PWM</td>
     <td align="center"><kbd>33</kbd></td>
@@ -282,7 +303,6 @@ If the control wires ever come out, this is how they go back. It is the map phys
     <td align="center">inner</td>
   </tr>
   <tr>
-    <td align="center">⬛<br><b>Ground</b></td>
     <td align="center"><code>G</code></td>
     <td>Signal reference</td>
     <td align="center"><kbd>39</kbd></td>
@@ -291,6 +311,9 @@ If the control wires ever come out, this is how they go back. It is the map phys
   </tr>
 </table>
 
+> [!NOTE]
+> **Corrected 2026-09-12.** This repository recorded only seven wires — six signals and one ground — from August 10 until today. The control header is 2 × 5 and all ten pins are wired. The six signal rows are unchanged and still match the August 10 verification and [`tests/rover_pins.py`](tests/rover_pins.py); the four `V` and `G` rows are recorded from the session that plugged them, and the 3.3 V rail has not been re-checked with a meter. The August 7–8 devlog had listed "verify the driver logic voltage and signal-ground requirements" as a next step, and that item was never closed.
+
 #### Where the pins are on the 40-pin header
 
 Pin 1 is at the end of the header **farthest from the USB and Ethernet ports**, and its solder pad on the underside is square. Odd pins form the inner row; even pins run along the board edge. To confirm on the Pi itself, run `pinout`.
@@ -298,7 +321,7 @@ Pin 1 is at the end of the header **farthest from the USB and Ethernet ports**, 
 <table>
   <tr><th colspan="4" align="center">▲ Pin 1 end · away from the USB ports</th></tr>
   <tr><th align="right">Inner row · odd</th><th align="center">Pin</th><th align="center">Pin</th><th align="left">Outer row · board edge · even</th></tr>
-  <tr><td align="right">⚠️ <b>3.3 V</b></td><td align="center">1</td><td align="center">2</td><td>⚠️ <b>5 V</b></td></tr>
+  <tr><td align="right">🟧 <b>V</b> <sub>3.3 V</sub></td><td align="center"><kbd>1</kbd></td><td align="center">2</td><td>⚠️ <b>5 V</b></td></tr>
   <tr><td align="right"><sub>GPIO2</sub></td><td align="center"><sub>3</sub></td><td align="center">4</td><td>⚠️ <b>5 V</b></td></tr>
   <tr><td align="right"><sub>GPIO3</sub></td><td align="center"><sub>5</sub></td><td align="center"><sub>6</sub></td><td><sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO4</sub></td><td align="center"><sub>7</sub></td><td align="center"><sub>8</sub></td><td><sub>GPIO14</sub></td></tr>
@@ -306,7 +329,7 @@ Pin 1 is at the end of the header **farthest from the USB and Ethernet ports**, 
   <tr><td align="right"><sub>GPIO17</sub></td><td align="center"><sub>11</sub></td><td align="center"><sub>12</sub></td><td><sub>GPIO18</sub></td></tr>
   <tr><td align="right"><sub>GPIO27</sub></td><td align="center"><sub>13</sub></td><td align="center"><sub>14</sub></td><td><sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO22</sub></td><td align="center"><sub>15</sub></td><td align="center"><kbd>16</kbd></td><td>🟦 <b>A1</b> <sub>GPIO23</sub></td></tr>
-  <tr><td align="right">⚠️ <b>3.3 V</b></td><td align="center">17</td><td align="center"><kbd>18</kbd></td><td>🟦 <b>B1</b> <sub>GPIO24</sub></td></tr>
+  <tr><td align="right">🟦 <b>V</b> <sub>3.3 V</sub></td><td align="center"><kbd>17</kbd></td><td align="center"><kbd>18</kbd></td><td>🟦 <b>B1</b> <sub>GPIO24</sub></td></tr>
   <tr><td align="right"><sub>GPIO10</sub></td><td align="center"><sub>19</sub></td><td align="center"><sub>20</sub></td><td><sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO9</sub></td><td align="center"><sub>21</sub></td><td align="center"><sub>22</sub></td><td><sub>GPIO25</sub></td></tr>
   <tr><td align="right"><sub>GPIO11</sub></td><td align="center"><sub>23</sub></td><td align="center"><sub>24</sub></td><td><sub>GPIO8</sub></td></tr>
@@ -314,19 +337,19 @@ Pin 1 is at the end of the header **farthest from the USB and Ethernet ports**, 
   <tr><td align="right"><sub>GPIO0</sub></td><td align="center"><sub>27</sub></td><td align="center"><sub>28</sub></td><td><sub>GPIO1</sub></td></tr>
   <tr><td align="right"><sub>GPIO5</sub> <b>A2</b> 🟧</td><td align="center"><kbd>29</kbd></td><td align="center"><sub>30</sub></td><td><sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO6</sub> <b>B2</b> 🟧</td><td align="center"><kbd>31</kbd></td><td align="center"><kbd>32</kbd></td><td>🟦 <b>P1</b> <sub>GPIO12</sub></td></tr>
-  <tr><td align="right"><sub>GPIO13</sub> <b>P2</b> 🟧</td><td align="center"><kbd>33</kbd></td><td align="center"><sub>34</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO13</sub> <b>P2</b> 🟧</td><td align="center"><kbd>33</kbd></td><td align="center"><kbd>34</kbd></td><td>🟦 <b>G</b> <sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO19</sub></td><td align="center"><sub>35</sub></td><td align="center"><sub>36</sub></td><td><sub>GPIO16</sub></td></tr>
   <tr><td align="right"><sub>GPIO26</sub></td><td align="center"><sub>37</sub></td><td align="center"><sub>38</sub></td><td><sub>GPIO20</sub></td></tr>
-  <tr><td align="right"><sub>GND</sub> <b>G</b> ⬛</td><td align="center"><kbd>39</kbd></td><td align="center"><sub>40</sub></td><td><sub>GPIO21</sub></td></tr>
+  <tr><td align="right"><sub>GND</sub> <b>G</b> 🟧</td><td align="center"><kbd>39</kbd></td><td align="center"><sub>40</sub></td><td><sub>GPIO21</sub></td></tr>
   <tr><th colspan="4" align="center">▼ USB and Ethernet end</th></tr>
 </table>
 
 > [!TIP]
-> **Easy to remember:** the right channel sits together on the inner row — **29 · 31 · 33** are **A2 · B2 · P2**. **P1** is directly across from B2, on **32**. **G** is the last inner pin, **39**. The left direction pair **A1 · B1** is on the outer row at **16 · 18**.
+> **Easy to remember:** 🟧 **Channel 2 lives entirely on the inner row** — **1 · 29 · 31 · 33 · 39** are **V · A2 · B2 · P2 · G**, the two ends of that row plus a run of three. 🟦 **Channel 1 is on the outer row** — **16 · 18 · 32 · 34** are **A1 · B1 · P1 · G** — with its **V** on inner pin **17**, directly across from B1.
 
 #### After plugging in
 
-1. Count **exactly seven** wires. Nothing on power pins 1, 2, 4 or 17, and no other pin used on either board.
+1. Count **exactly ten** wires. The only power pins used are 1 and 17 (3.3 V); nothing goes on the 5 V pins 2 and 4, and no other pin is used on either board.
 2. Lift all four wheels, power up, and run `tests/test_motor_channel1.py` — the **left** side should turn rover-forward for one second.
 3. Run `tests/test_motor_channel2.py` — the **right** side should turn rover-forward.
 4. Run `tests/test_all_motors.py` — all four wheels go forward, stop, backward, stop.
@@ -335,7 +358,7 @@ Pin 1 is at the end of the header **farthest from the USB and Ethernet ports**, 
 |---|---|
 | The other side moves | Channel 1 and Channel 2 wires swapped |
 | Correct side, wrong direction | `A` and `B` swapped on that channel |
-| Nothing moves, no sound at all | `G` loose on pin 39, or a break in the motor-power path — see the [loose fuse holder](notes/debugging/loose-fuse-holder.md) |
+| Nothing moves, no sound at all | A `V` or `G` wire loose (pins 1, 17, 34, 39), or a break in the motor-power path — see the [loose fuse holder](notes/debugging/loose-fuse-holder.md) |
 
 Wire colours were never recorded, so match wires by the label printed on the driver board, not by colour. Unused pins in the header map follow the standard Raspberry Pi 40-pin layout.
 
@@ -560,7 +583,7 @@ measured, live there.
 | RoverSpine stage | What it changes on this rover | Meets this roadmap at |
 |:---:|---|---|
 | 1 | Adds status LEDs, so the rover's state is visible with no terminal | Phase 1 — "run without an active SSH session" |
-| 2 | Replaces the seven dupont control wires with keyed connectors, and brings in the encoder inputs | Phase 2 |
+| 2 | Replaces the ten dupont control wires with keyed connectors, and brings in the encoder inputs | Phase 2 |
 | 3 | Adds a hardware watchdog, quadrature decoding, battery monitoring, and an E-stop; retires the CH9102F adapter | Phase 1 and Phase 2 |
 | 4 | Replaces the USB power bank with a 5 V regulator | — |
 | 5 | Replaces the WHEELTEC driver, and adds per-wheel current sensing | Phase 3 — PID and stall detection |
@@ -816,24 +839,31 @@ flowchart LR
 
 <a id="pi-driver-wiring-zh"></a>
 
-### 🔌 树莓派 → 驱动板接线（7 根杜邦线）
+### 🔌 树莓派 → 驱动板接线（10 根杜邦线）
 
-控制线一旦拔下来，按这里插回去。这就是 2026 年 8 月 10 日在实车上验证通过、[`tests/rover_pins.py`](tests/rover_pins.py) 实际使用的那一套映射。
+控制线一旦拔下来，按这里插回去。驱动板的控制接口是 **2 × 5，10 个针全部用上**：每一排是一个通道的 `V`、`P`、`A`、`B`、`G`。
 
 > [!CAUTION]
-> **碰排针之前先全部断电：** 关闭电机总开关（或拔掉 LiPo），树莓派关机并拔掉电源。带电时杜邦线一旦滑到 5 V 针上，可能直接烧坏树莓派。
+> **碰排针之前先全部断电：** 关闭电机总开关（或拔掉 LiPo），树莓派关机并拔掉电源。`V` 是驱动板隔离控制侧的 **3.3 V** 供电，接 1 号和 17 号针，**绝不能**接 2、4 号的 5 V 针。
 
 <table>
   <tr>
-    <th align="center">通道</th>
-    <th align="center">驱动板标签</th>
+    <th align="center">驱动板排</th>
+    <th align="center">丝印</th>
     <th align="left">信号</th>
     <th align="center">树莓派物理针脚</th>
-    <th align="center">BCM</th>
+    <th align="center">BCM / 电源</th>
     <th align="center">所在排</th>
   </tr>
   <tr>
-    <td rowspan="3" align="center">🟦<br><b>Channel 1</b><br><sub>左侧电机</sub></td>
+    <td rowspan="5" align="center">🟦<br><b>下排</b><br><sub>Channel 1<br>左侧电机</sub></td>
+    <td align="center"><code>V</code></td>
+    <td>逻辑供电</td>
+    <td align="center"><kbd>17</kbd></td>
+    <td align="center">3.3 V</td>
+    <td align="center">内排</td>
+  </tr>
+  <tr>
     <td align="center"><code>P1</code></td>
     <td>速度 · PWM</td>
     <td align="center"><kbd>32</kbd></td>
@@ -855,7 +885,21 @@ flowchart LR
     <td align="center">外排</td>
   </tr>
   <tr>
-    <td rowspan="3" align="center">🟧<br><b>Channel 2</b><br><sub>右侧电机</sub></td>
+    <td align="center"><code>G</code></td>
+    <td>参考地</td>
+    <td align="center"><kbd>34</kbd></td>
+    <td align="center">GND</td>
+    <td align="center">外排</td>
+  </tr>
+  <tr>
+    <td rowspan="5" align="center">🟧<br><b>上排</b><br><sub>Channel 2<br>右侧电机</sub></td>
+    <td align="center"><code>V</code></td>
+    <td>逻辑供电</td>
+    <td align="center"><kbd>1</kbd></td>
+    <td align="center">3.3 V</td>
+    <td align="center">内排</td>
+  </tr>
+  <tr>
     <td align="center"><code>P2</code></td>
     <td>速度 · PWM</td>
     <td align="center"><kbd>33</kbd></td>
@@ -877,7 +921,6 @@ flowchart LR
     <td align="center">内排</td>
   </tr>
   <tr>
-    <td align="center">⬛<br><b>信号地</b></td>
     <td align="center"><code>G</code></td>
     <td>参考地</td>
     <td align="center"><kbd>39</kbd></td>
@@ -886,6 +929,9 @@ flowchart LR
   </tr>
 </table>
 
+> [!NOTE]
+> **2026-09-12 更正。** 从 8 月 10 日到今天，本仓库只记了 7 根线——6 根信号加 1 根地。实际控制接口是 2 × 5，10 个针全部接线。6 根信号行未改动，仍与 8 月 10 日的验证和 [`tests/rover_pins.py`](tests/rover_pins.py) 一致；新增的 4 行 `V` 与 `G` 来自当初插线那次的记录，3.3 V 供电尚未用万用表复核。8 月 7–8 日的日志里曾把"确认驱动板逻辑电平与信号地要求"列为待办，这一条一直没有收尾。
+
 #### 这些针在 40 针排针上的位置
 
 1 号针在排针**远离 USB 口和网口**的那一端，背面焊盘是方形的。奇数针是靠里的内排，偶数针沿着板子边缘排列。想在树莓派上确认，可以运行 `pinout`。
@@ -893,7 +939,7 @@ flowchart LR
 <table>
   <tr><th colspan="4" align="center">▲ 1 号针一端 · 远离 USB 口</th></tr>
   <tr><th align="right">内排 · 奇数</th><th align="center">针</th><th align="center">针</th><th align="left">外排 · 板边 · 偶数</th></tr>
-  <tr><td align="right">⚠️ <b>3.3 V</b></td><td align="center">1</td><td align="center">2</td><td>⚠️ <b>5 V</b></td></tr>
+  <tr><td align="right">🟧 <b>V</b> <sub>3.3 V</sub></td><td align="center"><kbd>1</kbd></td><td align="center">2</td><td>⚠️ <b>5 V</b></td></tr>
   <tr><td align="right"><sub>GPIO2</sub></td><td align="center"><sub>3</sub></td><td align="center">4</td><td>⚠️ <b>5 V</b></td></tr>
   <tr><td align="right"><sub>GPIO3</sub></td><td align="center"><sub>5</sub></td><td align="center"><sub>6</sub></td><td><sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO4</sub></td><td align="center"><sub>7</sub></td><td align="center"><sub>8</sub></td><td><sub>GPIO14</sub></td></tr>
@@ -901,7 +947,7 @@ flowchart LR
   <tr><td align="right"><sub>GPIO17</sub></td><td align="center"><sub>11</sub></td><td align="center"><sub>12</sub></td><td><sub>GPIO18</sub></td></tr>
   <tr><td align="right"><sub>GPIO27</sub></td><td align="center"><sub>13</sub></td><td align="center"><sub>14</sub></td><td><sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO22</sub></td><td align="center"><sub>15</sub></td><td align="center"><kbd>16</kbd></td><td>🟦 <b>A1</b> <sub>GPIO23</sub></td></tr>
-  <tr><td align="right">⚠️ <b>3.3 V</b></td><td align="center">17</td><td align="center"><kbd>18</kbd></td><td>🟦 <b>B1</b> <sub>GPIO24</sub></td></tr>
+  <tr><td align="right">🟦 <b>V</b> <sub>3.3 V</sub></td><td align="center"><kbd>17</kbd></td><td align="center"><kbd>18</kbd></td><td>🟦 <b>B1</b> <sub>GPIO24</sub></td></tr>
   <tr><td align="right"><sub>GPIO10</sub></td><td align="center"><sub>19</sub></td><td align="center"><sub>20</sub></td><td><sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO9</sub></td><td align="center"><sub>21</sub></td><td align="center"><sub>22</sub></td><td><sub>GPIO25</sub></td></tr>
   <tr><td align="right"><sub>GPIO11</sub></td><td align="center"><sub>23</sub></td><td align="center"><sub>24</sub></td><td><sub>GPIO8</sub></td></tr>
@@ -909,19 +955,19 @@ flowchart LR
   <tr><td align="right"><sub>GPIO0</sub></td><td align="center"><sub>27</sub></td><td align="center"><sub>28</sub></td><td><sub>GPIO1</sub></td></tr>
   <tr><td align="right"><sub>GPIO5</sub> <b>A2</b> 🟧</td><td align="center"><kbd>29</kbd></td><td align="center"><sub>30</sub></td><td><sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO6</sub> <b>B2</b> 🟧</td><td align="center"><kbd>31</kbd></td><td align="center"><kbd>32</kbd></td><td>🟦 <b>P1</b> <sub>GPIO12</sub></td></tr>
-  <tr><td align="right"><sub>GPIO13</sub> <b>P2</b> 🟧</td><td align="center"><kbd>33</kbd></td><td align="center"><sub>34</sub></td><td><sub>GND</sub></td></tr>
+  <tr><td align="right"><sub>GPIO13</sub> <b>P2</b> 🟧</td><td align="center"><kbd>33</kbd></td><td align="center"><kbd>34</kbd></td><td>🟦 <b>G</b> <sub>GND</sub></td></tr>
   <tr><td align="right"><sub>GPIO19</sub></td><td align="center"><sub>35</sub></td><td align="center"><sub>36</sub></td><td><sub>GPIO16</sub></td></tr>
   <tr><td align="right"><sub>GPIO26</sub></td><td align="center"><sub>37</sub></td><td align="center"><sub>38</sub></td><td><sub>GPIO20</sub></td></tr>
-  <tr><td align="right"><sub>GND</sub> <b>G</b> ⬛</td><td align="center"><kbd>39</kbd></td><td align="center"><sub>40</sub></td><td><sub>GPIO21</sub></td></tr>
+  <tr><td align="right"><sub>GND</sub> <b>G</b> 🟧</td><td align="center"><kbd>39</kbd></td><td align="center"><sub>40</sub></td><td><sub>GPIO21</sub></td></tr>
   <tr><th colspan="4" align="center">▼ USB 口与网口一端</th></tr>
 </table>
 
 > [!TIP]
-> **好记的规律：** 右侧通道三根挨在内排——**29 · 31 · 33** 依次是 **A2 · B2 · P2**；**P1** 在 B2 正对面的 **32**；**G** 是内排最后一针 **39**；左侧方向线 **A1 · B1** 在外排的 **16 · 18**。
+> **好记的规律：** 🟧 **Channel 2 全部在内排**——**1 · 29 · 31 · 33 · 39** 依次是 **V · A2 · B2 · P2 · G**，即内排的两端加中间连着的三根。🟦 **Channel 1 在外排**——**16 · 18 · 32 · 34** 依次是 **A1 · B1 · P1 · G**；它的 **V** 在内排 **17** 号，正对着 B1。
 
 #### 插完之后
 
-1. 数一数，**正好 7 根**线；1、2、4、17 这几根电源针上没有线，两块板子上都不接其他针。
+1. 数一数，**正好 10 根**线；用到的电源针只有 1 号和 17 号（3.3 V），2、4 号的 5 V 针不接，两块板子上也不接其他针。
 2. 四轮架空，上电后运行 `tests/test_motor_channel1.py`——**左侧**应朝小车前进方向转 1 秒。
 3. 运行 `tests/test_motor_channel2.py`——**右侧**应朝小车前进方向转。
 4. 运行 `tests/test_all_motors.py`——四轮依次前进、停止、后退、停止。
@@ -930,7 +976,7 @@ flowchart LR
 |---|---|
 | 动的是另一侧 | Channel 1 与 Channel 2 的线整组插反 |
 | 侧别对，方向反 | 该通道的 `A`、`B` 两根线插反 |
-| 完全不动，也没有声音 | 39 号针的 `G` 松了，或电机供电回路断开——参见[保险丝座松动](notes/debugging/loose-fuse-holder.md) |
+| 完全不动，也没有声音 | 某根 `V` 或 `G` 松了（1、17、34、39 号针），或电机供电回路断开——参见[保险丝座松动](notes/debugging/loose-fuse-holder.md) |
 
 仓库从未记录每根线的颜色，请按驱动板上印的标签对应，不要按颜色。排针图中未使用的针脚按树莓派标准 40 针布局标注。
 
@@ -1136,7 +1182,7 @@ flowchart LR
 | RoverSpine 阶段 | 对这台车的改动 | 与本路线图的交汇 |
 |:---:|---|---|
 | 1 | 增加状态指示灯，不用终端也能看到车的状态 | 第 1 阶段——"脱离 SSH 独立运行" |
-| 2 | 用带锁扣的连接器替换 7 根杜邦控制线，并接入编码器输入 | 第 2 阶段 |
+| 2 | 用带锁扣的连接器替换 10 根杜邦控制线，并接入编码器输入 | 第 2 阶段 |
 | 3 | 增加硬件看门狗、正交解码、电池监测与急停；同时淘汰 CH9102F 转接板 | 第 1、2 阶段 |
 | 4 | 用 5V 稳压替换充电宝 | — |
 | 5 | 替换 WHEELTEC 驱动板，并增加单轮电流采样 | 第 3 阶段——PID 与堵转检测 |

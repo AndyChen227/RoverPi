@@ -21,7 +21,7 @@ carries.
 | 8 | Inline fuse | 保险丝 | Series fuse on the motor-power path | 1 | Overcurrent protection |
 | 9 | Main switch | 总开关 | Physical motor-power cutoff | 1 | Emergency power removal |
 | 10 | Controller | 遥控器 | PS5 DualSense | 1 | Manual driving input over Bluetooth |
-| 11 | Control wiring | 控制线 | Pi header to driver Channel 1 and Channel 2 | 7 | PWM, direction, and signal reference |
+| 11 | Control wiring | 控制线 | Pi header to the driver's 2 × 5 control header, both channels | 10 | PWM, direction, 3.3 V logic supply, and signal reference — every pin of the header is used *(was recorded as 7 until 2026-09-12)* |
 | 12 | Single-point lidar | 单点激光测距模块 | LDROBOT STP-23L, 0.07–7.5 m, 120 Hz, UART | 1 | Fixed forward ranging; obstacle-stop input after validation |
 | 13 | 360° scanning lidar | 360° 扫描激光雷达 | SLAMTEC RPLIDAR C1, serial version, 0.05–12 m, 10 Hz typical (vendor) | 1 | Full-plane ranging around the rover; role under evaluation |
 | 14 | Lidar raising plate | 雷达垫高板 | Black mounting plate on brass standoffs | 1 | Lifts the C1 scan plane above the upper deck |
