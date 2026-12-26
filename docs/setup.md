@@ -1,92 +1,73 @@
-# Setup Notes / 设置说明
+<p align="right"><a href="setup.zh.md"><img src="assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
-## Required Python packages
+<sub>[🏠 Home](../README.md) › [🧭 Docs](README.md) › 🛠️ Setup</sub>
 
-The current tests use `gpiozero` for GPIO output and `evdev` for DualSense input. The Linux joystick tools provide `jstest` for independent controller inspection.
+# 🛠️ Setup
 
-## Reconnect the DualSense / 重新连接 DualSense
+What to do on the Raspberry Pi before running the [programs](../software/README.md).
 
-1. Put the controller into pairing/connection mode if necessary.
-2. Start `bluetoothctl`.
-3. Run `power on`, `agent on`, and `default-agent`.
-4. Use `devices` or `paired-devices` to find the controller without publishing a private MAC address in this repository.
-5. Run `trust <controller-address>` and `connect <controller-address>`.
-6. Run `info <controller-address>` and confirm `Paired: yes`, `Trusted: yes`, and `Connected: yes`.
-7. Exit `bluetoothctl`.
+## 📦 1. Install the Python packages
 
-如有需要，先让手柄进入配对状态，再在 `bluetoothctl` 中打开电源与 agent，通过 `devices` 找到手柄地址，执行 `trust`、`connect`，最后用 `info` 确认已配对、已信任且已连接。本仓库不记录私人设备 MAC 地址。
+```bash
+pip install -r software/requirements.txt
+```
 
-## Find the current Linux input device
+On Raspberry Pi OS, the system packages also work: `sudo apt install python3-gpiozero python3-evdev python3-lgpio python3-serial joystick`.
 
-Run:
+## 🎮 2. Connect the PS5 controller
+
+1. Hold **Create + PS** until the light flashes quickly.
+2. Run `bluetoothctl`, then type these one after another:
+
+```text
+power on
+agent on
+default-agent
+devices                        ← find "DualSense" and copy its address
+pair <controller-address>      ← only the first time
+trust <controller-address>
+connect <controller-address>
+info <controller-address>      ← should say Paired, Trusted and Connected: yes
+```
+
+3. Leave with `exit`.
+
+<a id="controller-address"></a>
+
+## 🔎 3. Tell the program where the controller is
 
 ```bash
 cat /proc/bus/input/devices | grep -A 8 "DualSense Wireless Controller"
 ```
 
-Find the main controller line containing both `eventX` and `js0`. Motion-sensor and touchpad event devices are separate and should not be substituted for the main controller. Update the `GAMEPAD` path in [`tests/rover_input.py`](../tests/rover_input.py) before running any gamepad test — it is now defined in one place instead of three.
+Find the entry whose line contains both `js0` and `eventX`, for example `event11`. The controller also shows up as a motion sensor and a touchpad; those are the wrong ones.
 
-`/dev/input/eventX` is dynamically assigned after reconnects and reboots. `event11` was the main controller during the verified session, but it is not a permanent identifier.
+Write that number into `GAMEPAD` in [`rover_input.py`](../software/driving/rover_input.py). **It can change after every reconnect or restart**, so check it again each time.
 
-## Do not mix `jstest` and `evdev` scales
-
-| Tool/API | Forward/up | Center | Backward/down |
-|---|---:|---:|---:|
-| `jstest` Y | `-32767` | `0` | `+32767` |
-| Python `evdev` `ABS_Y` | approximately `0` | approximately `128` | approximately `255` |
-
-`ABS_X` in the verified `evdev` session followed the same `0..255` scale: left ≈ `0`, center ≈ `128`, right ≈ `255`.
-
-两个工具读取的是同一个摇杆，但数值范围不同。`jstest` 的前推是负值；当前 Python `evdev` 的前推则接近 0。排错时必须先确认使用的是哪套 API。
-
-## Current driving status
-
-- DualSense input detection: verified.
-- Left-side control from `ABS_Y`: verified.
-- Four-wheel forward, backward, and stop from `ABS_Y`: verified at 30% PWM.
-- Left/right spin turns: verified in a driving session after 2026-08-10, and re-verified on the ground 2026-08-16.
-- Dominant-axis rule for choosing a command: unified and verified 2026-08-16.
-- Disconnect fail-safe: verified 2026-08-16 by powering the controller off mid-drive, on the ground.
-- Ground driving: verified 2026-08-16, about 10 continuous minutes on an indoor wood floor at 30% PWM.
-- Open-loop straight-line tracking: not measured; the operator was steering during the ground drive.
-- Automatic controller discovery: not implemented.
-
-The shared dead zone is 35 counts either side of `128`, so the driving range is
-below `93` for forward and above `163` for backward.
-Whichever axis the stick is pushed furthest along decides the command.
-
-统一死区为中心值 `128` 两侧各 35 计数。摇杆往哪个方向推得更多，就执行哪个方向的
-命令。
-
-## RPLIDAR C1 / RPLIDAR C1 设置
-
-Nothing here touches GPIO, so motor power can stay off. Run in the VS Code Remote-SSH
-terminal on the Pi (**View → Terminal**). Full reference and the next steps:
-[`rplidar-c1.md`](rplidar-c1.md).
-
-这里不碰 GPIO，电机电源可以保持关闭。在 VS Code Remote-SSH 窗口的 Pi 终端里运行（**View → Terminal**）。
-完整参考与后续步骤见 [`rplidar-c1.md`](rplidar-c1.md)。
+Test it without moving a wheel:
 
 ```bash
-lsusb                              # 10c4:ea60 Silicon Labs CP210x UART Bridge
-ls -l /dev/serial/by-id/           # ...CP2102N... -> ../../ttyUSB0
+python3 software/driving/test_gamepad_input.py
+```
+
+> [!NOTE]
+> The tool `jstest` shows the same stick with different numbers (−32767 to 32767 instead of 0 to 255). Do not mix the two. [Why this matters](journal/pitfalls/dualsense-input.md)
+
+## 📡 4. Connect the 360° scanner (optional)
+
+The motor power can stay off. The manufacturer's demo program is enough for a first look:
+
+```bash
+lsusb                              # should list 10c4:ea60 Silicon Labs CP210x
+ls -l /dev/serial/by-id/           # shows the port, usually ttyUSB0
 groups                             # must include dialout
 
-# Official SDK, built once outside this repository
 cd ~ && git clone https://github.com/Slamtec/rplidar_sdk.git
 cd rplidar_sdk && make -j4
 
-# 5-second capture to a file; timeout sends the same signal as Ctrl+C
+# record 5 seconds into a file
 timeout -s INT 5 ./output/Linux/Release/ultra_simple --channel --serial /dev/ttyUSB0 460800 > ~/c1_capture.txt
-head -n 7 ~/c1_capture.txt         # expect health status 0
+head -n 7 ~/c1_capture.txt         # should show health status 0
 ```
 
-- The C1 uses **460800 baud**. The STP-23L constants in `tests/rover_lidar.py`
-  (CH9102F, `/dev/ttyACM0`, 230400) do not apply. / C1 使用 **460800** 波特率，
-  `tests/rover_lidar.py` 里的 STP-23L 常量不适用。
-- Do not let scan output scroll in the terminal; redirect it to a file. /
-  不要让扫描输出在终端里刷屏，重定向到文件。
-- `/dev/ttyUSB0` is assigned dynamically, like `/dev/input/eventX`. /
-  `/dev/ttyUSB0` 和 `/dev/input/eventX` 一样是动态分配的。
-
-Always lift the wheels for the first run, confirm the current event path, keep the main power switch reachable, and use Ctrl+C only as a software stop—not as a substitute for a hardware power cutoff.
+Always send the output to a file, because thousands of lines per second would flood the screen. More in the [RPLIDAR C1 notes](sensors/rplidar-c1.md).
