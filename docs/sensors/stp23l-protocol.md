@@ -1,8 +1,12 @@
-<p align="right"><a href="stp23l-protocol.zh.md"><img src="../../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
+<p align="right"><a href="stp23l-protocol.zh.md"><img src="../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
 <sub>[🏠 Home](../../README.md) › [🧭 Docs](../README.md) › STP-23L Serial Protocol</sub>
 
 # STP-23L Serial Protocol
+
+> 🔓 **In short:** the front sensor came without a description of its data. This page explains every part of its messages, worked out by comparing raw data with a tape measure.
+>
+> <img src="../assets/message.en.svg" alt="One 195-byte message: a start, twelve measurements of 15 bytes, and an end; each measurement begins with the distance" width="100%">
 
 Reverse-engineered from captured data on **August 21, 2026**. The public
 LDROBOT datasheet documents the electrical interface but **not** the frame
@@ -167,7 +171,7 @@ needs the same correction.
 **⚠️ `reftof` reads ≈ 434, which is a plausible distance in millimetres.**
 During the first capture the target happened to be about 43 cm away, and the
 field was initially mistaken for the distance. See
-[`journal/pitfalls/lidar-reftof-mistaken-for-distance.md`](../../journal/pitfalls/lidar-reftof-mistaken-for-distance.md).
+[`docs/journal/pitfalls/lidar-reftof-mistaken-for-distance.md`](../journal/pitfalls/lidar-reftof-mistaken-for-distance.md).
 
 ---
 
@@ -192,7 +196,7 @@ bracket is fitted.**
 
 These must be resolved before the driver layer is written. Answers from the
 2026-09-04 session are recorded in
-[`journal/2026-09-04-lidar-characterization.md`](../../journal/2026-09-04-lidar-characterization.md).
+[`docs/journal/2026-09-04-lidar-characterization.md`](../journal/2026-09-04-lidar-characterization.md).
 
 | Question | Status |
 | --- | --- |
@@ -216,7 +220,7 @@ These must be resolved before the driver layer is written. Answers from the
 > **A tilt-error curve measured in this session was published and then retracted.**
 > It came from aim-point uncertainty, not from the sensor. Any future trial on a
 > tilted target must locate the beam by occlusion scan first — see
-> [`journal/pitfalls/tilt-error-was-aim-point-error.md`](../../journal/pitfalls/tilt-error-was-aim-point-error.md).
+> [`docs/journal/pitfalls/tilt-error-was-aim-point-error.md`](../journal/pitfalls/tilt-error-was-aim-point-error.md).
 
 ---
 

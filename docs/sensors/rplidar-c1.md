@@ -1,13 +1,17 @@
-<p align="right"><a href="rplidar-c1.zh.md"><img src="../../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
+<p align="right"><a href="rplidar-c1.zh.md"><img src="../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
 <sub>[🏠 Home](../../README.md) › [🧭 Docs](../README.md) › RPLIDAR C1 — Reference and Bring-up Plan</sub>
 
 # RPLIDAR C1 — Reference and Bring-up Plan
 
+> 📡 **In short:** the round scanner on top measures distances all around the car. It is mounted and reports good health; this page holds the confirmed facts and the eight small steps to make it useful.
+>
+> <img src="../assets/sensors-view.en.svg" alt="From above: the front sensor sees a wall but misses a chair leg to the side; the scanner sees all around but misses a cable on the floor" width="100%">
+
 **Status**: written 2026-09-11, after the first bring-up session. This document
 holds what is established about the C1 on this rover and the ordered plan for what
 comes next. The session record is the
-[journal](../../journal/2026-09-10-rplidar-c1-bringup.md).
+[journal](../journal/2026-09-10-rplidar-c1-bringup.md).
 
 > [!IMPORTANT]
 > **Next session starts at [§6 Step 1](#step-1).** Every step is small, has a
@@ -161,7 +165,7 @@ Notes from the first session
   sector counts; a real parser must handle it.
 - Change **one** thing between a control capture and a test capture, and take them
   back to back. See
-  [`journal/pitfalls/c1-baseline-drifted-between-captures.md`](../../journal/pitfalls/c1-baseline-drifted-between-captures.md).
+  [`docs/journal/pitfalls/c1-baseline-drifted-between-captures.md`](../journal/pitfalls/c1-baseline-drifted-between-captures.md).
 - Counts from captures of different lengths are not comparable. Normalise: a
   fully occupied 10° sector holds about 10/360 ≈ 2.8% of all lines.
 

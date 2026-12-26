@@ -1,8 +1,12 @@
-<p align="right"><a href="stp23l-protocol.md"><img src="../../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
+<p align="right"><a href="stp23l-protocol.md"><img src="../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
 
 <sub>[🏠 首页](../../README.zh.md) › [🧭 文档](../README.zh.md) › STP-23L 串口协议</sub>
 
 # STP-23L 串口协议
+
+> 🔓 **一句话**：车头传感器没有附带数据说明。这一页解释它每条消息的每个部分，是用原始数据和卷尺对照推出来的。
+>
+> <img src="../assets/message.zh.svg" alt="一条 195 字节的消息：开头、十二次各 15 字节的测量、结尾；每次测量最前面是距离" width="100%">
 
 本文档由 **2026 年 8 月 21 日**实际抓包反推得出。LDROBOT 公开数据手册只提供
 电气接口，**没有**帧格式；以下全部内容来自这台模组实际输出的字节。
@@ -138,7 +142,7 @@ dist, noise, peak, conf, intg, reftof = struct.unpack(POINT_FMT, point_bytes)
 
 **⚠️ `reftof` 读数约为 434，恰好像一个合理的毫米距离。** 第一次抓包时目标正好在约 43 cm 外，
 这个字段一开始就被错当成了距离。见
-[把恒定字段当成距离](../../journal/pitfalls/lidar-reftof-mistaken-for-distance.zh.md)。
+[把恒定字段当成距离](../journal/pitfalls/lidar-reftof-mistaken-for-distance.zh.md)。
 
 ---
 
@@ -160,7 +164,7 @@ dist, noise, peak, conf, intg, reftof = struct.unpack(POINT_FMT, point_bytes)
 ## 5. 已知未知
 
 写驱动层之前必须先弄清这些问题。2026-09-04 那次测试的结论见
-[当天的日志](../../journal/2026-09-04-lidar-characterization.zh.md)。
+[当天的日志](../journal/2026-09-04-lidar-characterization.zh.md)。
 
 | 问题 | 状态 |
 | --- | --- |

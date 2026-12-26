@@ -1,11 +1,15 @@
-<p align="right"><a href="rplidar-c1.md"><img src="../../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
+<p align="right"><a href="rplidar-c1.md"><img src="../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
 
 <sub>[🏠 首页](../../README.zh.md) › [🧭 文档](../README.zh.md) › RPLIDAR C1——参考资料与调试计划</sub>
 
 # RPLIDAR C1——参考资料与调试计划
 
+> 📡 **一句话**：车顶的圆形雷达测量小车四周的距离。它已经装好，自检状态正常；这一页记录已确认的事实，以及让它真正派上用场的八个小步骤。
+>
+> <img src="../assets/sensors-view.zh.svg" alt="俯视图：车头传感器看得见墙，看不见旁边的椅子腿；激光雷达看得见四周，看不见地上的电线" width="100%">
+
 本文写于 2026-09-11 第一次调试之后，记录这台车上的 C1 已经确认的事实，以及接下来按顺序
-要做的事。本次过程记录见[开发日志](../../journal/2026-09-10-rplidar-c1-bringup.zh.md)。
+要做的事。本次过程记录见[开发日志](../journal/2026-09-10-rplidar-c1-bringup.zh.md)。
 
 > [!IMPORTANT]
 > **下次从 [§6 第 1 步](#step-1) 开始。** 每一步都很小、有明确的完成条件，做完并记录
@@ -140,7 +144,7 @@ awk '$4+0 > 100 && $4+0 < 400 { print int($2/10)*10 }' ~/c1_capture.txt | sort -
 - 每圈第一行以 `S` 开头，awk 字段会整体错一格，
   上面的命令会悄悄漏掉这一行。统计扇区时无害，但正式解析程序必须处理。
 - 对照组和实验组之间只改变**一样**东西，而且紧挨着录。见
-  [时有时无的"固定物体"](../../journal/pitfalls/c1-baseline-drifted-between-captures.zh.md)。
+  [时有时无的"固定物体"](../journal/pitfalls/c1-baseline-drifted-between-captures.zh.md)。
 - 时长不同的采集不能直接比点数。归一化：一个被完全占满的 10° 扇区约占总行数的 10/360 ≈ 2.8%。
 
 ---

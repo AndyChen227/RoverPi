@@ -1,11 +1,15 @@
-<p align="right"><a href="stp23l-test-plan.md"><img src="../../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
+<p align="right"><a href="stp23l-test-plan.md"><img src="../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
 
 <sub>[🏠 首页](../../README.zh.md) › [🧭 文档](../README.zh.md) › STP-23L 安装后测试计划</sub>
 
 # STP-23L 安装后测试计划
 
+> 🧪 **一句话**：激光传感器可能读错了却不会告诉你。这一页列出用来发现这种情况的测试，做完之后才能让小车依赖它。
+>
+> <img src="../assets/blind-spot.zh.svg" alt="按真实比例：小车需要 230 mm 宽的空间，光束只有 3 mm；墙能发现，偏 2 cm 的椅子腿发现不了" width="100%">
+
 本文写于 2026-09-03，**2026-09-04 部分执行**，结果见
-[`journal/2026-09-04-lidar-characterization.zh.md`](../../journal/2026-09-04-lidar-characterization.zh.md)。
+[`docs/journal/2026-09-04-lidar-characterization.zh.md`](../journal/2026-09-04-lidar-characterization.zh.md)。
 本文保留方法，日志才是记录。
 
 | 试验 | 状态 |
@@ -15,7 +19,7 @@
 | B1 镜面无回波 | ⏳ 未执行 |
 | B2 空旷视线无回波 | ⏳ 未执行 |
 | B3 深色目标量程上限 | ⏳ 160 mm 可用，上限未找到，预测约 1.2 m |
-| B4 掠射角 | ⚠️ 已执行但**结论撤回**（[原因](../../journal/pitfalls/tilt-error-was-aim-point-error.zh.md)），必须在已知光束落点后重做 |
+| B4 掠射角 | ⚠️ 已执行但**结论撤回**（[原因](../journal/pitfalls/tilt-error-was-aim-point-error.zh.md)），必须在已知光束落点后重做 |
 | B5 低于量程下限 | ⏳ 未执行 |
 | P2 偏移 A | ⏳ 未测量 |
 | P3 高度 B | ⏳ 未测量 |

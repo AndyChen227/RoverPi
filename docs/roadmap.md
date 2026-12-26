@@ -1,4 +1,4 @@
-<p align="right"><a href="roadmap.zh.md"><img src="../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
+<p align="right"><a href="roadmap.zh.md"><img src="assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
 <sub>[🏠 Home](../README.md) › [🧭 Docs](README.md) › 🗺️ Roadmap</sub>
 
@@ -6,21 +6,18 @@
 
 First make the car safe and reliable. Then add senses. Then let it drive itself.
 
-```mermaid
-flowchart LR
-    P0["0 · Build<br/>✅"] --> P1["1 · Drive safely<br/>🔨 now"] --> P2["2 · Count wheel turns"] --> P3["3 · Hold a steady speed"] --> P4["4 · React to surroundings"] --> P5["5 · See with a camera"] --> P6["6 · ROS 2"] --> P7["7 · Self-driving"]
-```
+<img src="assets/progress.en.svg" alt="Progress road with eight stops: building is finished, driving safely is in progress, the rest is ahead" width="100%">
 
 `[x]` done and tested on the car. `[ ]` not finished; a note says when part of it is done.
 
 > **Two questions that are easy to mix up:** "What is in front of me?" is answered by the laser sensors. "Where am I?" is answered by counting wheel turns. Drawing the driven path therefore needs Phases 2 and 3, not a better laser.
 
-## Phase 0: Build ✅
+## 🧱 Phase 0: Build ✅
 
 - [x] Put together the chassis, motors, wheels and upper deck.
 - [x] Mount the Raspberry Pi, motor driver, battery, fuse and switch.
 
-## Phase 1: Drive safely 🔨
+## 🛑 Phase 1: Drive safely 🔨
 
 **Driving**
 
@@ -58,34 +55,34 @@ flowchart LR
 
 <a id="phase-2"></a>
 
-## Phase 2: Count wheel turns
+## 🔢 Phase 2: Count wheel turns
 
 - [ ] Check the encoder voltage **before** wiring: the Raspberry Pi 5 can be damaged by 5 V signals.
 - [ ] Find out how many pulses one wheel turn gives.
 - [ ] Read direction, speed and distance of each wheel, and compare all four.
 
-## Phase 3: Hold a steady speed
+## 🎚️ Phase 3: Hold a steady speed
 
 - [ ] Control wheel speed with PID, for straighter lines and repeatable turns.
 - [ ] Record the position during a drive and draw the path afterwards.
 - [ ] Drive a square. How far the end is from the start shows the accuracy.
 
-## Phase 4: React to surroundings
+## 👂 Phase 4: React to surroundings
 
 - [x] Get a single-point laser sensor and a 360° scanner.
 - [ ] After an obstacle stop: back up, turn, measure again.
 - [ ] Decide whether a swinging sensor mount and a motion sensor (IMU) are needed.
 - [ ] Add further sensors one at a time, each tested alone.
 
-## Phase 5: See with a camera
+## 📷 Phase 5: See with a camera
 
 - [ ] Connect a Raspberry Pi camera and try image recognition with OpenCV.
 
-## Phase 6: ROS 2
+## 🤖 Phase 6: ROS 2
 
 - [ ] Split motors, encoders, sensors and camera into separate modules that exchange messages.
 
-## Phase 7: Self-driving
+## 🏁 Phase 7: Self-driving
 
 - [ ] Know the position, build a map, plan a path, avoid obstacles.
 - [ ] Try it in a controlled space.

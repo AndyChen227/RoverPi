@@ -1,6 +1,6 @@
 <!-- hardware/: how the car is built and powered -->
 
-<p align="right"><a href="README.md"><img src="../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
+<p align="right"><a href="README.md"><img src="../docs/assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
 
 <sub>[🏠 首页](../README.zh.md) › 🔌 硬件</sub>
 
@@ -8,21 +8,23 @@
 
 小车是怎么搭起来的，怎么供电的。
 
-| 页面 | 回答什么问题 |
-| --- | --- |
-| [接线](wiring.zh.md) | 哪根线插哪里，全部拔掉后怎么插回去 |
-| [零件清单](parts.zh.md) | 车上有什么，每个零件做什么用 |
+<img src="../docs/assets/car-parts.zh.svg" alt="小车侧面图：上层是树莓派和充电宝，垫高板上是激光雷达，下层是电池、电机驱动板和车头激光传感器，底部是四个车轮" width="100%">
+
+| | 页面 | 回答什么问题 |
+| :-: | --- | --- |
+| 🧵 | [接线](wiring.zh.md) | 哪根线插哪里，全部拔掉后怎么插回去 |
+| 🧾 | [零件清单](parts.zh.md) | 车上有什么，每个零件做什么用 |
 
 ## 🧱 上下两层
 
-<img src="../photos/2026-09-10-rplidar-c1-mount/c1-front-view.jpg" alt="正面图：最上方垫高板上是 360° 激光雷达，下层是单点激光传感器" width="45%" align="right">
+<img src="../docs/photos/2026-09-10-rplidar-c1-mount/c1-front-view.jpg" alt="正面图：最上方垫高板上是 360° 激光雷达，下层是单点激光传感器" width="45%" align="right">
 
-| 位置 | 上面有什么 |
-| --- | --- |
-| **车头垫高板** | 360° 激光雷达 RPLIDAR C1 |
-| **上层** | 树莓派 5（大脑）、给它供电的 USB 充电宝，以及两个激光传感器的 USB 转接板 |
-| **下层** | 电机电池、保险丝、总开关、电机驱动板。车头朝前装着激光传感器 STP-23L |
-| **底部** | 四个电机和 65 mm 车轮 |
+| | 位置 | 上面有什么 |
+| :-: | --- | --- |
+| 📡 | **车头垫高板** | 360° 激光雷达 RPLIDAR C1 |
+| 🧠 | **上层** | 树莓派 5（大脑）、给它供电的 USB 充电宝，以及两个激光传感器的 USB 转接板 |
+| 🔋 | **下层** | 电机电池、保险丝、总开关、电机驱动板。车头朝前装着激光传感器 STP-23L |
+| 🛞 | **底部** | 四个电机和 65 mm 车轮 |
 
 底盘是铝合金，305 × 230 mm。树莓派和电机驱动板之间用十根细线连接。
 

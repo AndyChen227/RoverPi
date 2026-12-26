@@ -1,4 +1,4 @@
-<p align="right"><a href="wiring.zh.md"><img src="../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
+<p align="right"><a href="wiring.zh.md"><img src="../docs/assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
 <sub>[🏠 Home](../README.md) › [🔌 Hardware](README.md) › 🧵 Wiring</sub>
 
@@ -70,7 +70,7 @@ Pin 1 is at the end **farthest from the USB and network ports**. Running `pinout
 | --- | --- |
 | The other side moves | The two rows are swapped |
 | Correct side, wrong direction | `A` and `B` are swapped on that side |
-| Nothing moves, no sound | A loose `V` or `G` wire, or no motor power, for example a [loose fuse](../journal/pitfalls/loose-fuse-holder.md) |
+| Nothing moves, no sound | A loose `V` or `G` wire, or no motor power, for example a [loose fuse](../docs/journal/pitfalls/loose-fuse-holder.md) |
 
 ## 🔁 Which signals make which movement
 
@@ -86,4 +86,4 @@ All five were tested on the real car at 30% speed. Forward looks opposite on the
 
 ## 📝 What is confirmed
 
-The six signal wires were verified by driving. The four `V` and `G` wires come from the record of the day they were plugged in, and the 3.3 V supply has not been checked with a meter. Until September 12, 2026 this page wrongly listed only seven wires: [how that happened](../journal/pitfalls/control-wiring-recorded-as-seven-wires.md).
+The six signal wires were verified by driving. The four `V` and `G` wires come from the record of the day they were plugged in, and the 3.3 V supply has not been checked with a meter. Until September 12, 2026 this page wrongly listed only seven wires: [how that happened](../docs/journal/pitfalls/control-wiring-recorded-as-seven-wires.md).

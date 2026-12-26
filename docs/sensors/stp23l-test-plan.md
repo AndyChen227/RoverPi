@@ -1,11 +1,15 @@
-<p align="right"><a href="stp23l-test-plan.zh.md"><img src="../../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
+<p align="right"><a href="stp23l-test-plan.zh.md"><img src="../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
 <sub>[🏠 Home](../../README.md) › [🧭 Docs](../README.md) › STP-23L Characterization Plan</sub>
 
 # STP-23L Characterization Plan
 
+> 🧪 **In short:** a laser sensor can be wrong without saying so. This page lists the tests that show when that happens, before the car is allowed to rely on it.
+>
+> <img src="../assets/blind-spot.en.svg" alt="Drawn to scale: a 3 mm beam in the middle of the 230 mm the car needs; the wall is found, a chair leg 2 cm to the side is missed" width="100%">
+
 **Status**: written 2026-09-03. **Partially run on 2026-09-04** — results
-in [`journal/2026-09-04-lidar-characterization.md`](../../journal/2026-09-04-lidar-characterization.md).
+in [`docs/journal/2026-09-04-lidar-characterization.md`](../journal/2026-09-04-lidar-characterization.md).
 This document remains the method; the journal is the record.
 
 | Trial | Status |
@@ -15,7 +19,7 @@ This document remains the method; the journal is the record.
 | B1 mirror no-echo | ⏳ not run |
 | B2 open-sightline no-echo | ⏳ not run |
 | B3 dark-target range limit | ⏳ 160 mm works; limit not found. Predicted ≈1.2 m |
-| B4 grazing incidence | ⚠️ run, then **retracted** — see [`journal/pitfalls/tilt-error-was-aim-point-error.md`](../../journal/pitfalls/tilt-error-was-aim-point-error.md). Must be repeated with a known aim point |
+| B4 grazing incidence | ⚠️ run, then **retracted** — see [`docs/journal/pitfalls/tilt-error-was-aim-point-error.md`](../journal/pitfalls/tilt-error-was-aim-point-error.md). Must be repeated with a known aim point |
 | B5 below minimum range | ⏳ not run |
 | P2 offset A | ⏳ not measured |
 | P3 height B | ⏳ not measured |

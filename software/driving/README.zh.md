@@ -1,6 +1,6 @@
 <!-- software/driving/: motors and PS5 controller -->
 
-<p align="right"><a href="README.md"><img src="../../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
+<p align="right"><a href="README.md"><img src="../../docs/assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
 
 <sub>[🏠 首页](../../README.zh.md) › [💻 软件](../README.zh.md) › 🎮 驾驶</sub>
 
@@ -10,12 +10,17 @@
 
 ## 🧱 两个共用的基础文件
 
+```mermaid
+flowchart LR
+    P["🎮 手柄"] --> I["<b>rover_input.py</b><br/>摇杆 → 一个词"] --> T["<b>test_gamepad_…</b><br/>把这个词传下去"] --> R["<b>rover_pins.py</b><br/>词 → 电机信号"] --> M["🛞 车轮"]
+```
+
 它们不需要直接运行，由其他程序调用。
 
-| 文件 | 作用 |
-| --- | --- |
-| `rover_pins.py` | 记录树莓派哪个引脚控制哪个电机，并提供简单的命令：前进、后退、左转、右转、停止。换方向之前会先断电 0.05 秒，保护电子元件 |
-| `rover_input.py` | 读取左摇杆，把位置变成一个词，比如"前进"。它会忽略很小的晃动，也能发现手柄断开 |
+| | 文件 | 作用 |
+| :-: | --- | --- |
+| 📍 | `rover_pins.py` | 记录树莓派哪个引脚控制哪个电机，并提供简单的命令：前进、后退、左转、右转、停止。换方向之前会先断电 0.05 秒，保护电子元件 |
+| 🕹️ | `rover_input.py` | 读取左摇杆，把位置变成一个词，比如"前进"。它会忽略很小的晃动，也能发现手柄断开 |
 
 ## ▶️ 七项检查，从最安全到完整驾驶
 
@@ -33,6 +38,10 @@
 
 ## 🕹️ 摇杆怎么变成动作
 
+<img src="../../docs/assets/stick.zh.svg" alt="左摇杆示意图：上是前进，下是后退，左右是原地转，中间小方块是停止" width="80%">
+
+<img src="../../docs/assets/steering.zh.svg" alt="前进：两侧都向前。后退：两侧都向后。原地左转：左侧向后，右侧向前。原地右转：相反。停止：两侧都不动" width="100%">
+
 摇杆会报告两个 0 到 255 的数字，128 是正中间。
 
 1. 两个方向离中间都不到 35：**停止**。这叫"死区"，所以松开摇杆时小车不会动。
@@ -42,10 +51,10 @@
 
 ## 🔧 常见修改
 
-| 想改什么 | 在哪里 |
-| --- | --- |
-| 手柄地址（重新连接后可能变化） | `rover_input.py` 里的 `GAMEPAD`；[怎么查](../../docs/setup.zh.md#controller-address) |
-| 速度 | `rover_pins.py` 里的 `SPEED`。目前只测试过 30% |
-| 改线后的引脚 | `rover_pins.py` 开头，以及[接线页](../../hardware/wiring.zh.md) |
+| | 想改什么 | 在哪里 |
+| :-: | --- | --- |
+| 🎮 | 手柄地址（重新连接后可能变化） | `rover_input.py` 里的 `GAMEPAD`；[怎么查](../../docs/setup.zh.md#controller-address) |
+| 🏎️ | 速度 | `rover_pins.py` 里的 `SPEED`。目前只测试过 30% |
+| 📍 | 改线后的引脚 | `rover_pins.py` 开头，以及[接线页](../../hardware/wiring.zh.md) |
 
-8 月 16 日为什么做这些安全改动：[当天日志](../../journal/2026-08-16-safety-and-shared-modules.zh.md)。
+8 月 16 日为什么做这些安全改动：[当天日志](../../docs/journal/2026-08-16-safety-and-shared-modules.zh.md)。

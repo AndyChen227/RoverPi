@@ -1,4 +1,4 @@
-<p align="right"><a href="setup.zh.md"><img src="../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
+<p align="right"><a href="setup.zh.md"><img src="assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
 <sub>[🏠 Home](../README.md) › [🧭 Docs](README.md) › 🛠️ Setup</sub>
 
@@ -6,15 +6,15 @@
 
 What to do on the Raspberry Pi before running the [programs](../software/README.md).
 
-## 1. Install the Python packages
+## 📦 1. Install the Python packages
 
 ```bash
-pip install -r requirements.txt
+pip install -r software/requirements.txt
 ```
 
 On Raspberry Pi OS, the system packages also work: `sudo apt install python3-gpiozero python3-evdev python3-lgpio python3-serial joystick`.
 
-## 2. Connect the PS5 controller
+## 🎮 2. Connect the PS5 controller
 
 1. Hold **Create + PS** until the light flashes quickly.
 2. Run `bluetoothctl`, then type these one after another:
@@ -34,7 +34,7 @@ info <controller-address>      ← should say Paired, Trusted and Connected: yes
 
 <a id="controller-address"></a>
 
-## 3. Tell the program where the controller is
+## 🔎 3. Tell the program where the controller is
 
 ```bash
 cat /proc/bus/input/devices | grep -A 8 "DualSense Wireless Controller"
@@ -51,9 +51,9 @@ python3 software/driving/test_gamepad_input.py
 ```
 
 > [!NOTE]
-> The tool `jstest` shows the same stick with different numbers (−32767 to 32767 instead of 0 to 255). Do not mix the two. [Why this matters](../journal/pitfalls/dualsense-input.md)
+> The tool `jstest` shows the same stick with different numbers (−32767 to 32767 instead of 0 to 255). Do not mix the two. [Why this matters](journal/pitfalls/dualsense-input.md)
 
-## 4. Connect the 360° scanner (optional)
+## 📡 4. Connect the 360° scanner (optional)
 
 The motor power can stay off. The manufacturer's demo program is enough for a first look:
 

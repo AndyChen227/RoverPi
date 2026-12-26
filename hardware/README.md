@@ -1,6 +1,6 @@
 <!-- hardware/: how the car is built and powered -->
 
-<p align="right"><a href="README.zh.md"><img src="../assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
+<p align="right"><a href="README.zh.md"><img src="../docs/assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
 <sub>[🏠 Home](../README.md) › 🔌 Hardware</sub>
 
@@ -8,21 +8,23 @@
 
 How the car is built and powered.
 
-| Page | What it answers |
-| --- | --- |
-| [Wiring](wiring.md) | Which wire goes where, and how to plug everything back in |
-| [Parts list](parts.md) | What is on the car, and what each part is for |
+<img src="../docs/assets/car-parts.en.svg" alt="Side view of the car: Raspberry Pi and power bank on the upper deck, laser scanner on a raised plate, battery, motor driver and front laser sensor on the lower deck, four wheels below" width="100%">
+
+| | Page | What it answers |
+| :-: | --- | --- |
+| 🧵 | [Wiring](wiring.md) | Which wire goes where, and how to plug everything back in |
+| 🧾 | [Parts list](parts.md) | What is on the car, and what each part is for |
 
 ## 🧱 Two decks
 
-<img src="../photos/2026-09-10-rplidar-c1-mount/c1-front-view.jpg" alt="Front view: 360-degree scanner on a raised plate on top, single-point laser sensor on the lower deck" width="45%" align="right">
+<img src="../docs/photos/2026-09-10-rplidar-c1-mount/c1-front-view.jpg" alt="Front view: 360-degree scanner on a raised plate on top, single-point laser sensor on the lower deck" width="45%" align="right">
 
-| Where | What sits there |
-| --- | --- |
-| **Raised plate, front** | RPLIDAR C1, the 360° laser scanner |
-| **Upper deck** | Raspberry Pi 5 (the brain), its USB power bank, and small USB adapters for the two laser sensors |
-| **Lower deck** | Motor battery, fuse, main switch, motor driver. At the front, facing forward: the STP-23L laser sensor |
-| **Below** | Four motors with 65 mm wheels |
+| | Where | What sits there |
+| :-: | --- | --- |
+| 📡 | **Raised plate, front** | RPLIDAR C1, the 360° laser scanner |
+| 🧠 | **Upper deck** | Raspberry Pi 5 (the brain), its USB power bank, and small USB adapters for the two laser sensors |
+| 🔋 | **Lower deck** | Motor battery, fuse, main switch, motor driver. At the front, facing forward: the STP-23L laser sensor |
+| 🛞 | **Below** | Four motors with 65 mm wheels |
 
 The chassis is aluminum, 305 × 230 mm. Ten thin wires connect the Raspberry Pi to the motor driver.
 

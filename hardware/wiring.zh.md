@@ -1,4 +1,4 @@
-<p align="right"><a href="wiring.md"><img src="../assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
+<p align="right"><a href="wiring.md"><img src="../docs/assets/lang-zh.svg" alt="中文 · Switch to English" height="34"></a></p>
 
 <sub>[🏠 首页](../README.zh.md) › [🔌 硬件](README.zh.md) › 🧵 接线</sub>
 
@@ -70,7 +70,7 @@
 | --- | --- |
 | 动的是另一侧 | 两排插反了 |
 | 侧对了，方向反了 | 那一侧的 `A` 和 `B` 插反了 |
-| 完全不动，也没有声音 | `V` 或 `G` 松了，或者电机没有电，比如[保险丝松了](../journal/pitfalls/loose-fuse-holder.zh.md) |
+| 完全不动，也没有声音 | `V` 或 `G` 松了，或者电机没有电，比如[保险丝松了](../docs/journal/pitfalls/loose-fuse-holder.zh.md) |
 
 ## 🔁 哪些信号对应哪个动作
 
@@ -86,4 +86,4 @@
 
 ## 📝 哪些已经确认
 
-六根信号线通过实际行驶验证过。四根 `V` 和 `G` 线来自当初插线那天的记录，3.3 V 供电还没有用万用表测过。2026 年 9 月 12 日之前，这一页错误地只列了七根线：[事情经过](../journal/pitfalls/control-wiring-recorded-as-seven-wires.zh.md)。
+六根信号线通过实际行驶验证过。四根 `V` 和 `G` 线来自当初插线那天的记录，3.3 V 供电还没有用万用表测过。2026 年 9 月 12 日之前，这一页错误地只列了七根线：[事情经过](../docs/journal/pitfalls/control-wiring-recorded-as-seven-wires.zh.md)。
