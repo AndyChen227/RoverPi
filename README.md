@@ -37,6 +37,19 @@
 
 ---
 
+## At a Glance
+
+RoverPi is a four-wheel rover I built from scratch around a Raspberry Pi 5. It drives from a PS5 controller, and I'm adding sensors and my own circuit board to it step by step.
+
+- **Power and wiring:** the Pi and the motors run on separate supplies, with a fuse and a main switch on the motor side. [Wiring notes](docs/wiring.md)
+- **Safety stop:** if the controller disconnects, the motors stop. I tested this with the rover driving on the ground.
+- **Lidar:** I couldn't find documentation for the STP-23L's data format, so I worked out its 195-byte frame from the raw bytes and checked the distances with a tape measure. [Protocol notes](docs/lidar-protocol.md)
+- **Custom board (in progress):** I'm designing a board in KiCad, starting with one that replaces the loose wires between the Pi and the motor driver. It has not been made yet. [RoverSpine](https://github.com/AndyChen227/RoverSpine)
+
+**Not done yet:** obstacle stopping, wheel encoders and autonomous driving. The [status table](#project-status) below shows what has been tested and what has not.
+
+---
+
 <a id="english"></a>
 
 # 🇬🇧 English
