@@ -15,9 +15,9 @@ flowchart LR
 
 | Step | What does it | Today |
 | --- | --- | --- |
-| 👂 **Sense** | PS5 controller over Bluetooth, laser sensors over USB | The controller works. The sensors are being tested and do not influence driving yet |
-| 🧠 **Decide** | A Python program on the Raspberry Pi | Picks one of five commands: forward, backward, spin left, spin right, stop |
-| 🛞 **Act** | Motor driver and four motors | Runs at 30% speed |
+| 👂&nbsp;**Sense** | PS5 controller over Bluetooth, laser sensors over USB | The controller works. The sensors are being tested and do not influence driving yet |
+| 🧠&nbsp;**Decide** | A Python program on the Raspberry Pi | Picks one of five commands: forward, backward, spin left, spin right, stop |
+| 🛞&nbsp;**Act** | Motor driver and four motors | Runs at 30% speed |
 
 ## 🛞 How it turns
 

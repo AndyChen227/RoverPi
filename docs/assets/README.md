@@ -6,7 +6,7 @@
 
 # 🎨 Illustrations
 
-Every drawing in this repository is made by one small program, `draw.py`, once in English and once in Chinese. The files ending in `.svg` are its output, so they are never edited by hand.
+The drawings on these pages are made by one small program, `draw.py`, once in English and once in Chinese. Change the program and run it again instead of editing the pictures by hand.
 
 | | Drawing | What it explains |
 | :-: | --- | --- |
@@ -18,7 +18,7 @@ Every drawing in this repository is made by one small program, `draw.py`, once i
 | <img src="blind-spot.en.svg" alt="Blind spot" width="200"> | `blind-spot` | How little the front sensor covers, to scale |
 | <img src="message.en.svg" alt="Sensor message" width="200"> | `message` | What one sensor message contains |
 
-`folder-*.svg` are the three folder pictures on the home page, and `lang-*.svg` are the language buttons.
+`folder-*.svg` are the three folder pictures on the home page, also made by `draw.py`. `lang-*.svg` are the language buttons, taken from my AI-Pet-Car project.
 
 ## 🔄 Updating the progress picture
 

@@ -10,12 +10,12 @@ These programs turn the motors and read the PS5 controller. Read [the safety ste
 
 ## 🧱 Two shared building blocks
 
+You do not run these. The other programs use them.
+
 ```mermaid
 flowchart LR
     P["🎮 Controller"] --> I["<b>rover_input.py</b><br/>stick → one word"] --> T["<b>test_gamepad_…</b><br/>passes the word on"] --> R["<b>rover_pins.py</b><br/>word → motor signals"] --> M["🛞 Wheels"]
 ```
-
-You do not run these. The other programs use them.
 
 | | File | What it does |
 | :-: | --- | --- |
